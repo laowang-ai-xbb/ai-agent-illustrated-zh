@@ -1,0 +1,1490 @@
+{
+ "board1": {
+  "chapters": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "items": [
+   {
+    "q": "「可靠智能体」的正确定义是？",
+    "o": [
+     "一个很大的提示词",
+     "围绕模型搭建的软件系统",
+     "一个更聪明的模型",
+     "一个自动化脚本"
+    ],
+    "a": 1,
+    "e": "原文 §1：可靠智能体不是一个大提示词，而是围绕模型构建的软件系统。",
+    "s": "§1 Core idea"
+   },
+   {
+    "q": "原文公式里，智能体系统由哪六部分组成？",
+    "o": [
+     "模型+提示词",
+     "模型+工具+状态+控制流+护栏+评估",
+     "模型+数据库",
+     "模型+插件+内存"
+    ],
+    "a": 1,
+    "e": "原文 §1：Agent system = Model + Tools + State + Control flow + Guardrails + Evals。",
+    "s": "§1 Core idea"
+   },
+   {
+    "q": "「不可逆操作」原文建议怎么处理？",
+    "o": [
+     "直接让模型决定",
+     "校验+确认+审计",
+     "跳过不做",
+     "多试几次"
+    ],
+    "a": 1,
+    "e": "原文 §1：Irreversible action → validation + confirmation + audit。",
+    "s": "§1 Core idea"
+   },
+   {
+    "q": "什么时候可以从单个智能体升级到专家团队？",
+    "o": [
+     "任务稍微变难时",
+     "存在稳定且独立的职责分区时",
+     "模型不够快时",
+     "想要更多智能体时"
+    ],
+    "a": 1,
+    "e": "原文 §2 决策树第 2 步：有稳定、独立的职责分区才引入专家智能体。",
+    "s": "§2 Choosing an architecture"
+   },
+   {
+    "q": "「必须重复执行直到满足客观标准」应该用哪种架构？",
+    "o": [
+     "顺序工作流",
+     "有界循环+外部评估器",
+     "单个智能体",
+     "图工作流"
+    ],
+    "a": 1,
+    "e": "原文 §2 决策树第 5 步：用带外部评估器的有界循环。",
+    "s": "§2 Choosing an architecture"
+   },
+   {
+    "q": "原文反对「什么场景都上图」的理由是？",
+    "o": [
+     "图画不出来",
+     "几个函数加一个智能体常常更快、更省、更好维护",
+     "图不能审批",
+     "图不支持并行"
+    ],
+    "a": 1,
+    "e": "原文 §2 When not to use a graph：不要因为「agentic」就上图。",
+    "s": "§2 Choosing an architecture"
+   },
+   {
+    "q": "生产级架构中，确定性的路由器由什么实现？",
+    "o": [
+     "模型自行判断",
+     "代码/策略节点",
+     "用户手选",
+     "随机分配"
+    ],
+    "a": 1,
+    "e": "原文 §3 流水线：Deterministic router 是确定性节点。",
+    "s": "§3 Recommended production architecture"
+   },
+   {
+    "q": "四层护卫中「Guard 层」不包含哪项？",
+    "o": [
+     "schema 校验",
+     "成本预算",
+     "工具白名单",
+     "生成更优雅的文案"
+    ],
+    "a": 3,
+    "e": "原文 §3 Guard 层是确定性控制：校验/测试/lint/扫描/预算/白名单/服务端鉴权，不含文案生成。",
+    "s": "§3 Recommended production architecture"
+   },
+   {
+    "q": "Review 层为什么要求独立上下文？",
+    "o": [
+     "省成本",
+     "评审者不能为生成者辩护，同上下文会自圆其说",
+     "速度更快",
+     "格式统一"
+    ],
+    "a": 1,
+    "e": "原文 §3 Layer 3：生成与批评分离，评审在新上下文运行。",
+    "s": "§3 Recommended production architecture"
+   },
+   {
+    "q": "好工具的公开接口应该比底层服务？",
+    "o": [
+     "更宽",
+     "更窄",
+     "一样",
+     "无所谓"
+    ],
+    "a": 1,
+    "e": "原文 §4：工具是与真实世界的契约，公开接口应窄于底层服务。",
+    "s": "§4 Tool design"
+   },
+   {
+    "q": "为什么禁止 manage_order(order_id, action, options) 这种宽工具？",
+    "o": [
+     "名字太长",
+     "宽接口让模型乱传参数、难以校验",
+     "运行慢",
+     "不兼容"
+    ],
+    "a": 1,
+    "e": "原文 §4：避免宽工具，优先窄操作（get/check/preview/create 分开）。",
+    "s": "§4 Tool design"
+   },
+   {
+    "q": "退款金额应该由谁计算？",
+    "o": [
+     "模型",
+     "代码",
+     "用户",
+     "随便"
+    ],
+    "a": 1,
+    "e": "原文 §4：模型不应计算精确退款金额、验证自身权限或声称操作成功——代码必须做这些。",
+    "s": "§4 Tool design"
+   },
+   {
+    "q": "架构选型的总原则是？",
+    "o": [
+     "一步到位上最复杂的",
+     "从能解决问题的最小设计开始，有可衡量的理由才加复杂度",
+     "永远单智能体",
+     "永远多智能体"
+    ],
+    "a": 1,
+    "e": "原文 §2：Start with the smallest design that can solve the problem。",
+    "s": "§2 Choosing an architecture"
+   },
+   {
+    "q": "「一个模型加 2~5 个工具能可靠解决吗」——是的话选什么？",
+    "o": [
+     "专家团队",
+     "单个智能体",
+     "图工作流",
+     "有界循环"
+    ],
+    "a": 1,
+    "e": "原文 §2 决策树第 1 步：Yes→start with one agent。",
+    "s": "§2 Choosing an architecture"
+   },
+   {
+    "q": "审计日志（Audit log）在流水线的哪个位置？",
+    "o": [
+     "最前面",
+     "输出校验之后、响应之前",
+     "没有这环节",
+     "用户侧"
+    ],
+    "a": 1,
+    "e": "原文 §3 流水线末段：Output validation → Audit log → Response。",
+    "s": "§3 Recommended production architecture"
+   },
+   {
+    "q": "鉴权（Authorization）应该在哪一侧执行？",
+    "o": [
+     "客户端",
+     "服务端",
+     "模型自己判断",
+     "都行"
+    ],
+    "a": 1,
+    "e": "原文 §3 Guard 层：server-side authorization for every action；§18 同。",
+    "s": "§3 Recommended production architecture"
+   },
+   {
+    "q": "技能（Skill）的元数据必须说清什么？",
+    "o": [
+     "作者是谁",
+     "何时适用（when the skill applies）",
+     "版本号",
+     "价格"
+    ],
+    "a": 1,
+    "e": "原文 §8：Skill metadata must explain precisely when the skill applies。",
+    "s": "§8 Context and skills"
+   },
+   {
+    "q": "技能指令里应定义什么？",
+    "o": [
+     "只有目标",
+     "流程、约束、校验步骤、停止条件",
+     "只有代码",
+     "只有示例"
+    ],
+    "a": 1,
+    "e": "原文 §8：instructions should define process, constraints, validation steps, stopping conditions。",
+    "s": "§8 Context and skills"
+   },
+   {
+    "q": "references/ 和 scripts/ 在技能目录里什么时候加载？",
+    "o": [
+     "一上来全加载",
+     "执行阶段按需加载",
+     "从不加载",
+     "每周加载"
+    ],
+    "a": 1,
+    "e": "原文 §8 三阶段：Execution 时才 load supporting scripts and references。",
+    "s": "§8 Context and skills"
+   },
+   {
+    "q": "「strict schemas」在基线阶段就要求，是为了？",
+    "o": [
+     "好看",
+     "输入输出可校验，错误早暴露",
+     "占内存",
+     "默认值"
+    ],
+    "a": 1,
+    "e": "原文 §16 Phase 1：strict schemas；工具设计一脉相承。",
+    "s": "§16 Implementation roadmap"
+   }
+  ]
+ },
+ "board2": {
+  "chapters": [
+   5,
+   6,
+   7
+  ],
+  "items": [
+   {
+    "q": "图里「边（Edge）」携带什么？",
+    "o": [
+     "颜色和宽度",
+     "转移条件与数据契约",
+     "模型名字",
+     "用户密码"
+    ],
+    "a": 1,
+    "e": "原文 §5：Edge = transition condition and data contract。",
+    "s": "§5 Graph engineering"
+   },
+   {
+    "q": "扇出（fan-out）的前提条件是？",
+    "o": [
+     "任务之间互相独立",
+     "任务有先后依赖",
+     "任务都要调模型",
+     "任务都在同一台机器"
+    ],
+    "a": 0,
+    "e": "原文 §5：Independent reads run concurrently；并行只用于真正独立的读取。",
+    "s": "§5 Graph engineering"
+   },
+   {
+    "q": "join 节点做什么？",
+    "o": [
+     "随机挑一个分支",
+     "等所有必需分支完成并合并成类型化对象",
+     "取消慢分支",
+     "重新运行失败分支"
+    ],
+    "a": 1,
+    "e": "原文 §5：join 等待所有必需分支并把结果合并进类型化对象。",
+    "s": "§5 Graph engineering"
+   },
+   {
+    "q": "路由该用模型还是代码？",
+    "o": [
+     "永远用模型",
+     "选项集封闭且信号在结构化数据里→代码；开放式自然语言→模型+白名单校验",
+     "永远用代码",
+     "看心情"
+    ],
+    "a": 1,
+    "e": "原文 §5 Routing：确定性路由优先；模型路由事后必须对照 allowlist 校验。",
+    "s": "§5 Graph engineering"
+   },
+   {
+    "q": "人工审批的正确实现是？",
+    "o": [
+     "在提示词里写「请等待批准」",
+     "工作流在应用层真实持久化状态并暂停，人决策后 resume",
+     "发邮件等人回复",
+     "让模型自己等"
+    ],
+    "a": 1,
+    "e": "原文 §5 Human in the loop：不要用提示词模拟等待，要在应用层停下。",
+    "s": "§5 Graph engineering"
+   },
+   {
+    "q": "循环适合哪类任务？",
+    "o": [
+     "开放式无边界任务",
+     "有界、重复、可验证的任务",
+     "创意写作",
+     "任何任务"
+    ],
+    "a": 1,
+    "e": "原文 §6：Loops work well for bounded, repetitive, verifiable tasks。",
+    "s": "§6 Loop engineering"
+   },
+   {
+    "q": "原文列出的循环必备项不包括？",
+    "o": [
+     "max_iterations",
+     "max_cost",
+     "可衡量的成功条件",
+     "每天早上重启"
+    ],
+    "a": 3,
+    "e": "原文 §6：必备 max_iterations/max_duration/max_tokens 或 max_cost/可衡量成功条件/动作白名单/重复失败停止/预算耗尽后人工升级。",
+    "s": "§6 Loop engineering"
+   },
+   {
+    "q": "「Runaway loop」的成因是？",
+    "o": [
+     "模型太聪明",
+     "没有停止规则，token 和钱一直烧",
+     "用户太多",
+     "网络太慢"
+    ],
+    "a": 1,
+    "e": "原文 §6 失败 1：Runaway loops——no stop rule。",
+    "s": "§6 Loop engineering"
+   },
+   {
+    "q": "重复失败几次就应该停？",
+    "o": [
+     "从不",
+     "达到预设阈值（示例代码里是 2 次）",
+     "100 次",
+     "由模型自己决定"
+    ],
+    "a": 1,
+    "e": "原文 §6 示例代码：repeated_failure_count >= 2 就 break。",
+    "s": "§6 Loop engineering"
+   },
+   {
+    "q": "一个循环想产出大型多部件产物，原文怎么建议？",
+    "o": [
+     "加大预算",
+     "拆成图，图里每个节点内部再放小循环",
+     "换模型",
+     "放弃任务"
+    ],
+    "a": 1,
+    "e": "原文 §6 失败 4 的修法：move complex work into a graph with smaller loops inside nodes。",
+    "s": "§6 Loop engineering"
+   },
+   {
+    "q": "专家智能体的「专」来自哪里？",
+    "o": [
+     "不同的底层模型",
+     "各自的指令、工具和上下文",
+     "更大的参数量",
+     "更贵的订阅"
+    ],
+    "a": 1,
+    "e": "原文 §7：All specialists may use the same underlying model；角色来自指令、工具、上下文。",
+    "s": "§7 Agent teams and handoffs"
+   },
+   {
+    "q": "交接（handoff）应该用什么形式？",
+    "o": [
+     "自由发挥的总结",
+     "结构化数据（任务ID、事实、证据、请求的下一步动作）",
+     "一句话口头描述",
+     "截图"
+    ],
+    "a": 1,
+    "e": "原文 §7：能用结构化数据就不要用自由格式总结。",
+    "s": "§7 Agent teams and handoffs"
+   },
+   {
+    "q": "「Unverified autonomy」指？",
+    "o": [
+     "没有鉴权",
+     "智能体在被污染的上下文里给自己的工作打分",
+     "没有加密",
+     "没有测试"
+    ],
+    "a": 1,
+    "e": "原文 §6 失败 2：the agent grades its own work in a polluted context。",
+    "s": "§6 Loop engineering"
+   },
+   {
+    "q": "「make it better」这种目标的问题在于？",
+    "o": [
+     "太简单",
+     "没有可衡量的完成条件，循环停不下来",
+     "太长",
+     "用户看不懂"
+    ],
+    "a": 1,
+    "e": "原文 §6 失败 3：Uncheckable goals，无可衡量的完成条件。",
+    "s": "§6 Loop engineering"
+   },
+   {
+    "q": "预算耗尽后正确做法是？",
+    "o": [
+     "继续烧",
+     "升级给人工处理（escalate to human）",
+     "直接宣布成功",
+     "删日志"
+    ],
+    "a": 1,
+    "e": "原文 §6 代码：return escalate_to_human(state)。",
+    "s": "§6 Loop engineering"
+   },
+   {
+    "q": "协调者（Coordinator）的本质职责是？",
+    "o": [
+     "自己干活",
+     "把任务分派给正确的专家并验收交接",
+     "训练模型",
+     "写文档"
+    ],
+    "a": 1,
+    "e": "原文 §7 图与评估两点：委派是否正确、事实是否完整传递。",
+    "s": "§7 Agent teams and handoffs"
+   },
+   {
+    "q": "交接数据里 facts / evidence / uncertainties 的作用？",
+    "o": [
+     "装饰",
+     "事实、证据、不确定点让接收方不用猜",
+     "加密",
+     "压缩"
+    ],
+    "a": 1,
+    "e": "原文 §7 JSON 结构：三字段让交接信息完整可查。",
+    "s": "§7 Agent teams and handoffs"
+   },
+   {
+    "q": "requested_next_action 字段的意义是？",
+    "o": [
+     "无意义",
+     "接收方拿到明确的下一步，不用自由发挥",
+     "记录时间",
+     "存日志"
+    ],
+    "a": 1,
+    "e": "原文 §7 示例：requested_next_action: check_refund_eligibility。",
+    "s": "§7 Agent teams and handoffs"
+   },
+   {
+    "q": "专家拆分的成本是什么？",
+    "o": [
+     "没有成本",
+     "委派与交接可能失败，多智能体有协调成本",
+     "电力成本",
+     "不需要上下文"
+    ],
+    "a": 1,
+    "e": "原文 §2 表格：Agent team 风险=Delegation and handoff failures。",
+    "s": "§7 Agent teams and handoffs"
+   },
+   {
+    "q": "确定性路由的适用条件是？",
+    "o": [
+     "任何情况",
+     "选项集封闭、信号已在结构化数据里",
+     "只有自然语言",
+     "需要创意时"
+    ],
+    "a": 1,
+    "e": "原文 §5 Routing：closed option set + signal present in structured data。",
+    "s": "§5 Graph engineering"
+   }
+  ]
+ },
+ "board3": {
+  "chapters": [
+   8,
+   9
+  ],
+  "items": [
+   {
+    "q": "技能加载的三阶段顺序是？",
+    "o": [
+     "执行→激活→发现",
+     "发现→激活→执行",
+     "激活→发现→执行",
+     "一次性全加载"
+    ],
+    "a": 1,
+    "e": "原文 §8：Discovery（只读名字简介）→ Activation（任务匹配才加载 SKILL.md）→ Execution（用到才加载脚本）。",
+    "s": "§8 Context and skills"
+   },
+   {
+    "q": "系统提示词里应该放整本手册吗？",
+    "o": [
+     "应该，越多越好",
+     "不应该，大系统提示词会过时并挤占有用上下文",
+     "只放目录都不放",
+     "放视频链接"
+    ],
+    "a": 1,
+    "e": "原文 §8：Large system prompts become stale and displace useful context；用简明的仓库地图替代。",
+    "s": "§8 Context and skills"
+   },
+   {
+    "q": "仓库地图（repository map）的作用是？",
+    "o": [
+     "替代所有文档",
+     "让智能体先定位再按需阅读",
+     "美化输出",
+     "提高网速"
+    ],
+    "a": 1,
+    "e": "原文 §8：Before editing, locate the nearest tests and read the relevant domain rule——地图是为了按需定位。",
+    "s": "§8 Context and skills"
+   },
+   {
+    "q": "订单号、日期这类精确事实存哪？",
+    "o": [
+     "向量库",
+     "SQL/事务型数据库",
+     "原始音频",
+     "提示词"
+    ],
+    "a": 1,
+    "e": "原文 §9 表格：Structured facts → SQL/transactional DB，key-based query。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "语义记忆（稳定偏好）用什么检索？",
+    "o": [
+     "精确 key 查询",
+     "相似度搜索",
+     "遍历全表",
+     "手动翻找"
+    ],
+    "a": 1,
+    "e": "原文 §9 表格：Semantic understanding → vector store，similarity search。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "语义抽取应该在哪条路径上跑？",
+    "o": [
+     "实时关键路径上",
+     "异步、延迟不敏感路径",
+     "开机时同步跑",
+     "每条消息都跑"
+    ],
+    "a": 1,
+    "e": "原文 §9：Run semantic extraction outside the latency-critical path。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "记忆条目应该记录哪些元信息？",
+    "o": [
+     "只要内容",
+     "来源、时间、所有者、置信度、删除策略",
+     "只要时间",
+     "只要用户名"
+    ],
+    "a": 1,
+    "e": "原文 §9：Store source, time, owner, confidence, and deletion policy。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "用户对记忆有什么权利？",
+    "o": [
+     "无",
+     "查看、更正、删除",
+     "只能看",
+     "只能删光"
+    ],
+    "a": 1,
+    "e": "原文 §9：Let users inspect, correct, and delete their memories。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "原始音视频文件应该存哪？",
+    "o": [
+     "向量库",
+     "对象存储（object storage），显式引用",
+     "提示词",
+     "聊天记录"
+    ],
+    "a": 1,
+    "e": "原文 §9 表格：Raw artifacts 用对象存储，显式引用。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "写入记忆的时机规则是？",
+    "o": [
+     "想到就写",
+     "确认的事实立即写；语义记忆只从足够强的信号创建",
+     "从不写",
+     "只写负面"
+    ],
+    "a": 1,
+    "e": "原文 §9 Writing rules：立即写确认事实/强信号才建语义记忆。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "会话开始时要做哪三件事？",
+    "o": [
+     "发邮件",
+     "从 SQL 载入精确事实/检索相关语义记忆/构建有界上下文",
+     "清空所有记忆",
+     "问用户所有事"
+    ],
+    "a": 1,
+    "e": "原文 §9 Session lifecycle 图。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "会话结束时要做什么？",
+    "o": [
+     "直接关机",
+     "抽取持久理解/去重合并过期/保存来源与置信度",
+     "删除全部记忆",
+     "什么都不做"
+    ],
+    "a": 1,
+    "e": "原文 §9 Session end 三步。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "示例语义记忆里 confidence: 0.86 表示？",
+    "o": [
+     "进度百分比",
+     "这条记忆的置信度",
+     "折扣率",
+     "用户满意度"
+    ],
+    "a": 1,
+    "e": "原文 §9 示例 JSON：confidence=置信度，配合来源使用。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "expires_at 字段的作用？",
+    "o": [
+     "装饰",
+     "记忆有生命周期，到期失效",
+     "记录创建时间",
+     "加密"
+    ],
+    "a": 1,
+    "e": "原文 §9 示例 JSON 与 §18：支持 TTL/更正/删除。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "「sensitivity: low」属于记忆的什么标注？",
+    "o": [
+     "速度",
+     "敏感级（隐私分级）",
+     "温度",
+     "优先级"
+    ],
+    "a": 1,
+    "e": "原文 §9 示例 JSON：sensitivity 是敏感级标注。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "记忆为什么不能全塞一个向量库？",
+    "o": [
+     "向量库贵",
+     "不同记忆类型存取方式不同，混放检索不准也难管理",
+     "向量库慢",
+     "没这个说法"
+    ],
+    "a": 1,
+    "e": "原文 §9 开头：Do not put all memory into one vector store。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "会话期间（During session）确认事实怎么写？",
+    "o": [
+     "不写",
+     "同步写（synchronously）",
+     "周末写",
+     "异步写"
+    ],
+    "a": 1,
+    "e": "原文 §9：Write confirmed facts synchronously。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "会话期间语义抽取怎么跑？",
+    "o": [
+     "同步",
+     "排队异步（asynchronously）",
+     "不开",
+     "每秒"
+    ],
+    "a": 1,
+    "e": "原文 §9：Queue semantic extraction asynchronously。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "「Do not treat raw media as memory automatically」的意思是？",
+    "o": [
+     "不能存媒体",
+     "原始媒体默认不算记忆，要显式引用",
+     "媒体无用",
+     "媒体要删"
+    ],
+    "a": 1,
+    "e": "原文 §9 Writing rules。",
+    "s": "§9 Agent memory"
+   },
+   {
+    "q": "语义记忆示例里 source_session_ids 的作用是？",
+    "o": [
+     "装饰",
+     "溯源：这条记忆从哪些会话提炼",
+     "计数",
+     "加密"
+    ],
+    "a": 1,
+    "e": "原文 §9 示例 JSON：provenance（来源追踪）。",
+    "s": "§9 Agent memory"
+   }
+  ]
+ },
+ "board4": {
+  "chapters": [
+   10,
+   11,
+   12
+  ],
+  "items": [
+   {
+    "q": "评估的两个层次是？",
+    "o": [
+     "好看和好用",
+     "结果（outcome）和轨迹（trajectory）",
+     "速度和成本",
+     "点赞和转发"
+    ],
+    "a": 1,
+    "e": "原文 §10：Outcome 最终结果对不对；Trajectory 步骤序列对不对。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "「有说服力的文字回复」能证明外部操作真的发生了吗？",
+    "o": [
+     "能",
+     "不能， convincing 的文本不证明外部动作发生",
+     "部分能",
+     "看模型"
+    ],
+    "a": 1,
+    "e": "原文 §10：A convincing text response does not prove that the external action happened。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "意义与质量类评估用什么方法？",
+    "o": [
+     "代码",
+     "LLM 裁判",
+     "不用评",
+     "用户投票"
+    ],
+    "a": 1,
+    "e": "原文 §10 表格：Meaning and quality → LLM judge（清晰度/完整度/rubric 符合度）。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "评估集必须覆盖的边界情况不包括？",
+    "o": [
+     "工具不可用",
+     "重复副作用请求",
+     "提示词注入",
+     "用户头像好不好看"
+    ],
+    "a": 3,
+    "e": "原文 §10 覆盖清单：正常/边界/缺失冲突数据/工具不可用/重复副作用/多轮需求变化/注入/错误交接/延迟超支/取消拒绝。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "怎么证明评估器本身可信？",
+    "o": [
+     "直接信",
+     "在标注样本上先测：已知好结果通过、已知坏结果失败",
+     "跑一次就行",
+     "看分数高低"
+    ],
+    "a": 1,
+    "e": "原文 §10 Test the evaluator：known-good passes、known-bad fails。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "发布闸门里 critical_cases_pass_rate 要求？",
+    "o": [
+     "≥50%",
+     "≥95%",
+     "100%",
+     "无所谓"
+    ],
+    "a": 2,
+    "e": "原文 §10 release gate：critical_cases_pass_rate = 100%，overall ≥95%，side_effect_errors=0。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "CI/CD 闸门的正确顺序是？",
+    "o": [
+     "先人工批准再测试",
+     "先便宜的客观检查（format/lint/测试/扫描）再语义审查再人工批准",
+     "只跑单元测试",
+     "直接部署"
+    ],
+    "a": 1,
+    "e": "原文 §11：cheap objective checks before semantic review。",
+    "s": "§11 CI/CD and deterministic gates"
+   },
+   {
+    "q": "怎么防止智能体「作弊」测试？",
+    "o": [
+     "相信它",
+     "闸门配置放在智能体写权限之外，改测试需单独批准",
+     "多测几遍",
+     "换模型"
+    ],
+    "a": 1,
+    "e": "原文 §11：Keep gate configuration outside the agent's write scope；Existing tests require separate approval。",
+    "s": "§11 CI/CD and deterministic gates"
+   },
+   {
+    "q": "闸门失败时返回给智能体什么？",
+    "o": [
+     "模糊提示",
+     "原始诊断信号：规则ID、文件、行号、断言",
+     "什么都不给",
+     "直接上线"
+    ],
+    "a": 1,
+    "e": "原文 §11：return the raw diagnostic signal: rule ID, file, line, and assertion。",
+    "s": "§11 CI/CD and deterministic gates"
+   },
+   {
+    "q": "最小追踪事件集不包括？",
+    "o": [
+     "run_started",
+     "model_called",
+     "approval_received",
+     "用户的心情"
+    ],
+    "a": 3,
+    "e": "原文 §12：从 run_started 到 run_completed/failed/escalated 的事件链。",
+    "s": "§12 Observability"
+   },
+   {
+    "q": "日志里绝对不能出现？",
+    "o": [
+     "耗时",
+     "模型版本",
+     "机密与未脱敏的敏感数据",
+     "工具名"
+    ],
+    "a": 2,
+    "e": "原文 §12：Never place secrets or unredacted sensitive data in logs。",
+    "s": "§12 Observability"
+   },
+   {
+    "q": "为什么记录模型/提示词/工具的版本？",
+    "o": [
+     "好看",
+     "调试与评估需要知道当时用的是哪一版",
+     "占内存",
+     "广告需要"
+    ],
+    "a": 1,
+    "e": "原文 §12 Record：model, prompt, and tool versions。",
+    "s": "§12 Observability"
+   },
+   {
+    "q": "参考答案（Reference answer）评估适合？",
+    "o": [
+     "开放式任务",
+     "答案稳定且已知的任务",
+     "从不适用",
+     "创意任务"
+    ],
+    "a": 1,
+    "e": "原文 §10 表格：stable tasks with known answers。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "「要求（Requirements）」型评估用什么实现？",
+    "o": [
+     "精确比较器",
+     "checker（检查器）",
+     "LLM 裁判",
+     "不用实现"
+    ],
+    "a": 1,
+    "e": "原文 §10 表格：Requirements 用 checker，适用多有效答案任务。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "工具评估要验证「没有不必要的调用」，意义是？",
+    "o": [
+     "省 token",
+     "多余调用意味着智能体决策混乱，是轨迹问题",
+     "速度",
+     "美观"
+    ],
+    "a": 1,
+    "e": "原文 §10 Tool evaluation：absence of unnecessary calls。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "评估金融操作时用什么？",
+    "o": [
+     "真钱直接跑",
+     "mock 或沙箱",
+     "不评估",
+     "让用户测"
+    ],
+    "a": 1,
+    "e": "原文 §10：金融与外部变更用 mock 或沙箱。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "评估器对「不完整答案」的正确行为？",
+    "o": [
+     "默默补全",
+     "不得悄悄补全",
+     "判满分",
+     "忽略"
+    ],
+    "a": 1,
+    "e": "原文 §10：incomplete answers are not silently completed。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "为什么一次成功运行不能证明可靠？",
+    "o": [
+     "运气成分，要重复关键用例测通过率",
+     "代码会过期",
+     "用户会变",
+     "没有为什么"
+    ],
+    "a": 0,
+    "e": "原文 §10 Stability：一次成功不能确立可靠性。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "p95_latency 指的是？",
+    "o": [
+     "平均延迟",
+     "95% 的请求在此时间内完成",
+     "最大延迟",
+     "最小延迟"
+    ],
+    "a": 1,
+    "e": "原文 §10 release gate：p95_latency <= target。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "新测试为什么要先对旧实现跑一遍？",
+    "o": [
+     "仪式感",
+     "证明它真能抓住错误（先失败才有效）",
+     "传统",
+     "省时间"
+    ],
+    "a": 1,
+    "e": "原文 §11：新测试必须先对旧实现失败。",
+    "s": "§11 CI/CD and deterministic gates"
+   },
+   {
+    "q": "阻止 skip 标签和削弱断言的目的是？",
+    "o": [
+     "美观",
+     "防止智能体或人悄悄架空测试",
+     "省时间",
+     "减少日志"
+    ],
+    "a": 1,
+    "e": "原文 §11：Block unexpected skip tags, weakened assertions。",
+    "s": "§11 CI/CD and deterministic gates"
+   },
+   {
+    "q": "flakiness（测试抖动）怎么发现？",
+    "o": [
+     "看运气",
+     "重跑测试",
+     "删掉测试",
+     "不管它"
+    ],
+    "a": 1,
+    "e": "原文 §11：Re-run tests to detect flakiness。",
+    "s": "§11 CI/CD and deterministic gates"
+   },
+   {
+    "q": "tool_requested 和 tool_validated 两个事件之间发生了什么？",
+    "o": [
+     "没有事",
+     "工具参数被 schema 校验",
+     "模型睡觉",
+     "发邮件"
+    ],
+    "a": 1,
+    "e": "原文 §12 事件链：请求工具、校验、完成是独立事件。",
+    "s": "§12 Observability"
+   },
+   {
+    "q": "stopping reason 为什么要记录？",
+    "o": [
+     "无所谓",
+     "区分成功完成/失败/升级，是调试和评估的关键",
+     "凑数",
+     "美观"
+    ],
+    "a": 1,
+    "e": "原文 §12 Record：stopping reason。",
+    "s": "§12 Observability"
+   },
+   {
+    "q": "「meaning and quality」为什么必须用 LLM 裁判而不是代码？",
+    "o": [
+     "代码写不出",
+     "这类标准本质需要解释判断，代码无法穷举",
+     "裁判便宜",
+     "裁判快"
+    ],
+    "a": 1,
+    "e": "原文 §10：Use a model judge only when the criterion genuinely requires interpretation。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "「correct tool selection」评估什么？",
+    "o": [
+     "界面",
+     "智能体是否选对了工具",
+     "网速",
+     "价格"
+    ],
+    "a": 1,
+    "e": "原文 §10 Tool evaluation 第一条。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "「required call order」为什么值得单独测？",
+    "o": [
+     "美观",
+     "顺序错了结果可能对但过程危险（如先写后查）",
+     "速度",
+     "习惯"
+    ],
+    "a": 1,
+    "e": "原文 §10 Tool evaluation：required call order。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "「no duplicated side effects」检查什么？",
+    "o": [
+     "界面",
+     "没有重复副作用（同一操作扣两次钱）",
+     "速度",
+     "日志"
+    ],
+    "a": 1,
+    "e": "原文 §10 Tool evaluation + 幂等呼应。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "「agreement between the real tool result and the final response」防止？",
+    "o": [
+     "网速慢",
+     "模型说的和工具实际返回的不一致（谎报成功）",
+     "文件太大",
+     "日志太长"
+    ],
+    "a": 1,
+    "e": "原文 §10 Tool evaluation 最后一条。",
+    "s": "§10 Evaluation strategy"
+   },
+   {
+    "q": "「rubric is applied consistently across different wording」测什么？",
+    "o": [
+     "字体",
+     "评分标准对不同措辞的一致性",
+     "网速",
+     "价格"
+    ],
+    "a": 1,
+    "e": "原文 §10 Test the evaluator 最后一条。",
+    "s": "§10 Evaluation strategy"
+   }
+  ]
+ },
+ "board5": {
+  "chapters": [
+   13,
+   14,
+   16,
+   17,
+   19
+  ],
+  "items": [
+   {
+    "q": "项目结构里 tools/ 为什么要分 read/ 和 write/？",
+    "o": [
+     "文件夹好看",
+     "读写分离是安全边界（§18 检查项）",
+     "编译需要",
+     "历史习惯"
+    ],
+    "a": 1,
+    "e": "原文 §13 结构 + §18：Read and write operations are separated。",
+    "s": "§13 Suggested project structure"
+   },
+   {
+    "q": "系统提示词模板的核心定位是？",
+    "o": [
+     "替代应用层控制",
+     "定义行为，不替代应用层控制",
+     "存放密钥",
+     "替代测试"
+    ],
+    "a": 1,
+    "e": "原文 §14：Use the prompt to define behavior, not to replace application-level controls。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "输出契约里的 status 不包括？",
+    "o": [
+     "continue",
+     "done",
+     "blocked",
+     "win"
+    ],
+    "a": 3,
+    "e": "原文 §14：status = continue | done | needs_input | blocked。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "模型什么情况下才能声称成功？",
+    "o": [
+     "自己觉得差不多时",
+     "工具返回确认之后",
+     "用户没异议时",
+     "永远不能"
+    ],
+    "a": 1,
+    "e": "原文 §14 规则 3：Do not claim success until a tool returns confirmation。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "独立评审者被要求「不得辩护主智能体的决策」，为什么？",
+    "o": [
+     "节省 token",
+     "评审必须独立，不能既当运动员又当裁判",
+     "显得专业",
+     "格式统一"
+    ],
+    "a": 1,
+    "e": "原文 §15：You did not create the result and must not defend the primary agent's decisions。",
+    "s": "§15 Independent reviewer prompt"
+   },
+   {
+    "q": "评审输出里 blocking_issues 和 non_blocking_issues 为什么要分开？",
+    "o": [
+     "好看",
+     "区分「挡发布」的缺陷和「建议」改进",
+     "加密需要",
+     "没为什么"
+    ],
+    "a": 1,
+    "e": "原文 §15：Separate blocking defects from recommendations。",
+    "s": "§15 Independent reviewer prompt"
+   },
+   {
+    "q": "路线图第一阶段（基线）包含什么？",
+    "o": [
+     "多智能体",
+     "一个智能体+2~5 个只读工具+严格 schema+全链路追踪+20~30 个评估用例",
+     "记忆系统",
+     "金丝雀发布"
+    ],
+    "a": 1,
+    "e": "原文 §16 Phase 1: one agent; two to five read-only tools; strict schemas; full tracing; limits; 20–30 eval cases。",
+    "s": "§16 Implementation roadmap"
+   },
+   {
+    "q": "金丝雀发布（canary rollout）属于第几阶段？",
+    "o": [
+     "一",
+     "三",
+     "六（生产加固）",
+     "没有这阶段"
+    ],
+    "a": 2,
+    "e": "原文 §16 Phase 6: canary rollout and rollback。",
+    "s": "§16 Implementation roadmap"
+   },
+   {
+    "q": "下面哪个是原文点名的反模式？",
+    "o": [
+     "精确规则写进代码",
+     "让智能体给自己打分（同上下文）",
+     "循环装预算",
+     "结构化交接"
+    ],
+    "a": 1,
+    "e": "原文 §17：An agent grading its own work in the same context 是反模式。",
+    "s": "§17 Anti-patterns"
+   },
+   {
+    "q": "「把依赖步骤并行化」为什么是错的？",
+    "o": [
+     "不省时间",
+     "并行只适用于真正独立的步骤，依赖步骤会互相等出错误",
+     "费电",
+     "不酷"
+    ],
+    "a": 1,
+    "e": "原文 §17：Parallelizing dependent steps 是反模式（§5 同样强调 independent 才并行）。",
+    "s": "§17 Anti-patterns"
+   },
+   {
+    "q": "一句话公式「把模型当会思考但不完全可靠的大脑」后半句是？",
+    "o": [
+     "让它多读书",
+     "用代码、流程、检查把它围起来",
+     "给它更多权限",
+     "换更好的模型"
+    ],
+    "a": 1,
+    "e": "原文 §19 Compact operating formula：Move exact rules into code / Put mandatory steps in a graph / gates before release。",
+    "s": "§19 Compact operating formula"
+   },
+   {
+    "q": "没有确定性闸门和回归评估，原文的态度是？",
+    "o": [
+     "可以发",
+     "不发布（Do not release）",
+     "看心情发",
+     "打折发布"
+    ],
+    "a": 1,
+    "e": "原文 §19 最后一句：Do not release without deterministic gates and regression evals。",
+    "s": "§19 Compact operating formula"
+   },
+   {
+    "q": "evals/ 目录下的 cases/rubrics/metrics 各放什么？",
+    "o": [
+     "代码",
+     "用例/评分标准/指标",
+     "图片",
+     "密钥"
+    ],
+    "a": 1,
+    "e": "原文 §13 结构：evals/cases、rubrics、metrics。",
+    "s": "§13 Suggested project structure"
+   },
+   {
+    "q": "policies/ 和 reviewers/ 为什么独立成目录？",
+    "o": [
+     "好看",
+     "策略与评审是独立于模型的确定性组件",
+     "习惯",
+     "加密"
+    ],
+    "a": 1,
+    "e": "原文 §3 四层护卫与 §13 结构呼应。",
+    "s": "§13 Suggested project structure"
+   },
+   {
+    "q": "规则 1「Never invent tool results」防的是什么？",
+    "o": [
+     "幻觉",
+     "模型编造工具结果/外部事实/已完成动作",
+     "慢",
+     "贵"
+    ],
+    "a": 0,
+    "e": "原文 §14 规则 1。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "「If data conflicts, expose the conflict」的意思是？",
+    "o": [
+     "隐瞒冲突",
+     "把冲突摆出来请求决策",
+     "自己挑一个",
+     "删除数据"
+    ],
+    "a": 1,
+    "e": "原文 §14 规则 4。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "「Do not repeat an action indefinitely」对应输出什么？",
+    "o": [
+     "继续跑",
+     "返回结构化 blocker（阻塞报告）",
+     "重试一万次",
+     "静默"
+    ],
+    "a": 1,
+    "e": "原文 §14 规则 7。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "输出契约里 uncertainties 字段让谁看？",
+    "o": [
+     "没人",
+     "调用方/应用层知道哪里不确定",
+     "只有模型",
+     "只有用户"
+    ],
+    "a": 1,
+    "e": "原文 §14 输出 JSON。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "评审者输入里为什么必须有 tool trace？",
+    "o": [
+     "装饰",
+     "对照证据核查声明",
+     "增加长度",
+     "加密"
+    ],
+    "a": 1,
+    "e": "原文 §15：Verify that claims are supported by evidence。",
+    "s": "§15 Independent reviewer prompt"
+   },
+   {
+    "q": "「Do not silently repair the result」是评审者的什么约束？",
+    "o": [
+     "可以修",
+     "不得悄悄替生成者修结果",
+     "必须修",
+     "修了再说"
+    ],
+    "a": 1,
+    "e": "原文 §15 流程 5：只评不改。",
+    "s": "§15 Independent reviewer prompt"
+   },
+   {
+    "q": "Phase 2「Safe actions」的核心是？",
+    "o": [
+     "加模型",
+     "读写分离+幂等键+策略检查+副作用确认+审计日志",
+     "记忆系统",
+     "金丝雀"
+    ],
+    "a": 1,
+    "e": "原文 §16 Phase 2 清单。",
+    "s": "§16 Implementation roadmap"
+   },
+   {
+    "q": "「regression cases from every incident」的意思是？",
+    "o": [
+     "事故不用记录",
+     "每次事故都变成回归用例，防止再犯",
+     "删掉事故",
+     "事故不用管"
+    ],
+    "a": 1,
+    "e": "原文 §16 Phase 6 与 §18：Incidents become regression cases。",
+    "s": "§16 Implementation roadmap"
+   },
+   {
+    "q": "「Adding more agents as a default solution」为什么是反模式？",
+    "o": [
+     "智能体太贵",
+     "默认加智能体不等于解决问题，先确认架构必要性",
+     "耗电",
+     "难看"
+    ],
+    "a": 1,
+    "e": "原文 §17 反模式清单。",
+    "s": "§17 Anti-patterns"
+   },
+   {
+    "q": "「Passing an entire chat instead of a structured handoff」错在？",
+    "o": [
+     "太长",
+     "整段聊天让接收方自己猜，信息密度低且易错",
+     "费流量",
+     "慢"
+    ],
+    "a": 1,
+    "e": "原文 §17：结构化交接优于传整段聊天。",
+    "s": "§17 Anti-patterns"
+   },
+   {
+    "q": "prompts/ 目录里至少有哪两个文件？",
+    "o": [
+     "a.md",
+     "system.md 和 reviewer.md",
+     "main.py",
+     "README"
+    ],
+    "a": 1,
+    "e": "原文 §13 结构：prompts/system.md、prompts/reviewer.md。",
+    "s": "§13 Suggested project structure"
+   },
+   {
+    "q": "「Validate the JSON at the application layer」的位置在？",
+    "o": [
+     "模型内",
+     "应用层（代码）",
+     "数据库",
+     "前端"
+    ],
+    "a": 1,
+    "e": "原文 §14 结尾：应用层校验 JSON 并拒绝未知动作。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "「reject unknown actions」防的是什么？",
+    "o": [
+     "慢",
+     "模型调用了未注册/未授权的工具",
+     "乱码",
+     "崩溃"
+    ],
+    "a": 1,
+    "e": "原文 §14 结尾。",
+    "s": "§14 System prompt template"
+   },
+   {
+    "q": "评审者输出的 recommended_next_action 有哪些取值？",
+    "o": [
+     "任意",
+     "accept | revise | human_review",
+     "yes/no",
+     "1-10"
+    ],
+    "a": 1,
+    "e": "原文 §15 输出 JSON。",
+    "s": "§15 Independent reviewer prompt"
+   },
+   {
+    "q": "Phase 3「Workflow」加入的是？",
+    "o": [
+     "记忆",
+     "类型化状态/确定性策略节点/路由/持久化恢复/人工审批/并行独立读取",
+     "金丝雀",
+     "多智能体"
+    ],
+    "a": 1,
+    "e": "原文 §16 Phase 3 清单。",
+    "s": "§16 Implementation roadmap"
+   },
+   {
+    "q": "Phase 4「Specialization」的拆分原则是？",
+    "o": [
+     "想拆就拆",
+     "只沿稳定的职责边界拆",
+     "按团队人数",
+     "随机"
+    ],
+    "a": 1,
+    "e": "原文 §16 Phase 4：split only along stable responsibility boundaries。",
+    "s": "§16 Implementation roadmap"
+   }
+  ]
+ }
+}
