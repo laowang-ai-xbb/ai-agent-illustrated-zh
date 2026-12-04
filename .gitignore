@@ -1,0 +1,15 @@
+# 本地工作文件（不开源）
+.workbuddy/
+.shots/
+node_modules/
+*.zip
+minitool/
+*.py
+*.cjs
+方案评审.md
+GITHUB物料.md
+design/avatar_source.png
+design/avatar_prev.jpg
+design/v2/
+.DS_Store
+Thumbs.db
