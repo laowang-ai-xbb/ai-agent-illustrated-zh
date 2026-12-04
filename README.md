@@ -4,7 +4,7 @@
 > 基于 Google Gemini 团队实战手册《Building Reliable AI Agents》中文图解版。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/laowang-ai-xbb/ai-agent-illustrated-zh?style=social)]https://github.com/laowang-ai-xbb/ai-agent-illustrated-zh/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/laowang-ai-xbb/ai-agent-illustrated-zh?style=social)](https://github.com/laowang-ai-xbb/ai-agent-illustrated-zh/stargazers)
 
 **在线阅读**：直接打开 [`AI智能体零基础学习教程.html`](AI智能体零基础学习教程.html) 即可（单文件产品，无需安装任何依赖）。
 
