@@ -10,6 +10,47 @@
 <meta property="og:title" content="Google Gemini 团队教你造AI智能体">
 <meta property="og:description" content="20 节原创图解课 + 84 张术语白话卡，把 Google Gemini 团队的 AI 智能体实战手册讲成零基础也能懂的中文课。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Google Gemini 团队教你造AI智能体｜零基础图解教程",
+  "description": "20 节中文图解课 + 84 张术语白话卡，讲懂可靠 AI 智能体的架构、工具、图与循环、记忆、评估与上线。基于 Google Gemini 团队《Building Reliable AI Agents》。",
+  "inLanguage": "zh-CN",
+  "learningResourceType": "tutorial",
+  "educationalLevel": "beginner",
+  "teaches": ["AI 智能体架构", "工具设计", "图（Graph）与循环（Loop）工程", "记忆与上下文", "评估与可观测性", "上线闸门 CI/CD"],
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "isAccessibleForFree": true,
+  "author": [
+    {"@type": "Organization", "name": "Google Gemini 团队（原手册《Building Reliable AI Agents》）"},
+    {"@type": "Person", "name": "老王AI瞎bb（中文图解版）", "url": "https://github.com/laowang-ai-xbb"}
+  ],
+  "hasPart": [
+    {"@type": "Chapter", "name": "第 0 课 智能体到底是什么", "position": 1},
+    {"@type": "Chapter", "name": "第 1 课 最重要的一个观念", "position": 2},
+    {"@type": "Chapter", "name": "第 2 课 选对架构（决策树）", "position": 3},
+    {"@type": "Chapter", "name": "第 3 课 生产级全景图", "position": 4},
+    {"@type": "Chapter", "name": "第 4 课 工具设计（AI 的手）", "position": 5},
+    {"@type": "Chapter", "name": "第 5 课 图（Graph）工程", "position": 6},
+    {"@type": "Chapter", "name": "第 6 课 循环（Loop）工程", "position": 7},
+    {"@type": "Chapter", "name": "第 7 课 团队协作与交接", "position": 8},
+    {"@type": "Chapter", "name": "第 8 课 上下文与技能", "position": 9},
+    {"@type": "Chapter", "name": "第 9 课 智能体的记忆", "position": 10},
+    {"@type": "Chapter", "name": "第 10 课 评估策略", "position": 11},
+    {"@type": "Chapter", "name": "第 11 课 上线闸门 CI/CD", "position": 12},
+    {"@type": "Chapter", "name": "第 12 课 可观测性", "position": 13},
+    {"@type": "Chapter", "name": "第 13 课 项目结构", "position": 14},
+    {"@type": "Chapter", "name": "第 14 课 提示词模板", "position": 15},
+    {"@type": "Chapter", "name": "第 16 课 六阶段路线图", "position": 16},
+    {"@type": "Chapter", "name": "第 17 课 避坑指南", "position": 17},
+    {"@type": "Chapter", "name": "第 19 课 一页纸总结", "position": 18},
+    {"@type": "Chapter", "name": "章节测试 · 五大板块", "position": 19},
+    {"@type": "Chapter", "name": "全书测试 · 20 题", "position": 20},
+    {"@type": "Chapter", "name": "术语速查表（84 张白话卡）", "position": 21}
+  ]
+}
+</script>
 
 <style>
 
@@ -219,6 +260,10 @@ td b{color:var(--brand)}
 .term .df{font-size:.78rem;color:var(--sub);margin-top:6px;line-height:1.7}
 .term .df b{color:var(--brand)}
 /* 正文术语链接 */
+.skip-link{position:absolute;left:12px;top:-52px;z-index:400;background:var(--brand);color:#fff;font-weight:800;font-size:.8rem;padding:10px 16px;border-radius:0 0 12px 12px;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:0}
+/* 动效减弱偏好 */
+@media (prefers-reduced-motion:reduce){.skip-link{transition:none}}
 .term-link{cursor:pointer;border-bottom:2px dotted var(--brand);color:var(--brand);font-weight:700}
 .term-link:hover{background:var(--brand-soft)}
 .term-pop{position:fixed;z-index:220;max-width:320px;background:#2a2b36;color:#fff;font-size:.78rem;line-height:1.7;padding:12px 14px;border-radius:12px;box-shadow:var(--e3);opacity:0;visibility:hidden;transform:translateY(6px);transition:.18s}
@@ -515,9 +560,10 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+<div aria-live="polite" aria-atomic="true" id="a11yLive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"></div>
 <div id="topbar"><div id="progress"></div></div>
-<header class="appbar" id="appbar">
-  <button class="icon-btn" data-act="menu" aria-label="打开目录">☰</button>
+<header class="appbar" id="appbar">  <button class="icon-btn" data-act="menu" aria-label="打开目录">☰</button>
   <div class="appbar-title" id="appbarTitle">Google Gemini 团队教你造AI智能体</div>
   <div class="appbar-right">
     <span class="pct" id="pct">0%</span>
@@ -540,7 +586,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
 <div class="layout">
 
 <!-- ==================== 侧栏 ==================== -->
-<aside class="sidebar">
+<aside class="sidebar" aria-label="课程目录">
   <div class="brand">
     <div class="brand-top">
       <div class="logo"><span class="dot">✦</span><span class="logo-text">Google Gemini 团队教你造AI智能体</span></div>
@@ -592,7 +638,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
 </aside>
 
 <!-- ==================== 正文 ==================== -->
-<main class="main">
+<main class="main" id="main-content">
 
 <!-- 封面 -->
 <header class="hero" id="hero">
@@ -643,9 +689,9 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
   <div class="plain">🏠 <b>生活比喻：</b>普通聊天 AI 像「百科全书」，你问一句它答一句；智能体像「一个能干的助理」，你说"帮我把这单退款办了"，它会自己去查订单、核对资格、调用系统、最后告诉你结果。区别在于——<span class="em">它能不能动手、能不能记住、会不会按规矩办</span>。</div>
 
   <h3 class="sec">一个可靠的智能体，由 6 个零件组成</h3>
-  <figure id="fig-first">
+  <figure id="fig-first" aria-label="第一张图解">
     <div class="diagram" data-fig="1"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 0-1 一个可靠智能体的六个零件（记住这张图，后面都在讲它）" viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="brain" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#4285F4"/><stop offset="1" stop-color="#669DF6"/>
@@ -727,7 +773,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
 
   <figure>
     <div class="diagram" data-fig="2"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 1-1 任务分流：左分支求「准」，右分支求「懂」" viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
             <path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/>
@@ -816,7 +862,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
   <h3 class="sec">照着这棵树走，5 个问题选对架构</h3>
   <figure>
     <div class="diagram" data-fig="3"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 500" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 2-1 架构决策树：从上往下，第一个命中的就是答案" viewBox="0 0 760 500" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <!-- 5个问题 -->
         <g font-size="12.5" fill="#1e2440">
@@ -878,7 +924,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
 
   <figure>
     <div class="diagram" data-fig="4"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 600" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 3-1 生产级智能体的完整流水线" viewBox="0 0 760 600" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <g font-size="12" text-anchor="middle">
           <!-- 主线 -->
@@ -922,7 +968,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
   <h3 class="sec">围绕模型的四层防护</h3>
   <figure>
     <div class="diagram" data-fig="5"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 3-2 模型在中间，四层把它围住：学 → 守 → 审 → 评" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg">
         <defs><linearGradient id="brain2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285F4"/><stop offset="1" stop-color="#669DF6"/></linearGradient>
         <marker id="ar5" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#b9c2e0"/></marker></defs>
         <g stroke="#b9c2e0" stroke-width="2" marker-end="url(#ar5)">
@@ -997,7 +1043,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
   <h3 class="sec">反面教材 vs 正确做法</h3>
   <figure>
     <div class="diagram" data-fig="6"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 4-1 左边一个"万能工具"很危险，右边拆成 4 个窄工具就可控" viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
         <!-- 左：宽工具 -->
         <rect x="20" y="20" width="330" height="260" rx="14" fill="#fdecea" stroke="#EA4335" stroke-width="1.5"/>
         <text x="185" y="50" font-size="15" fill="#C5221F" font-weight="800" text-anchor="middle">❌ 太宽的工具</text>
@@ -1056,7 +1102,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
   <h3 class="sec">最小图：3 个节点，看清"代码 vs 模型"的分工</h3>
   <figure>
     <div class="diagram" data-fig="7"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 5-1 最小图：普通代码把模型包在中间" viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar6" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <g stroke="#9aa3bd" stroke-width="2" marker-end="url(#ar6)">
           <line x1="120" y1="100" x2="176" y2="100"/><line x1="344" y1="100" x2="400" y2="100"/><line x1="568" y1="100" x2="624" y2="100"/>
@@ -1076,7 +1122,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
   <h3 class="sec">扇出 / 扇入：互不依赖的事同时干</h3>
   <figure>
     <div class="diagram" data-fig="8"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 5-2 扇出（同时查）+ 扇入（等齐汇总）" viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar7" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <g stroke="#9aa3bd" stroke-width="2" fill="none" marker-end="url(#ar7)">
           <path d="M110,120 L210,50"/><path d="M110,120 L210,120"/><path d="M110,120 L210,190"/>
@@ -1100,7 +1146,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
   <h3 class="sec">人在环：需要人拍板时，流程要真的"停下来"</h3>
   <figure>
     <div class="diagram" data-fig="9"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 5-3 高风险操作：流程暂停等人批准，恢复后继续执行" viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar8" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <g stroke="#9aa3bd" stroke-width="2" fill="none" marker-end="url(#ar8)">
           <line x1="150" y1="70" x2="210" y2="70"/>
@@ -1158,7 +1204,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
 
   <figure>
     <div class="diagram" data-fig="10"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 6-1 循环五步：转圈不可怕，没刹车才可怕" viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar9" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <g stroke="#9aa3bd" stroke-width="2" marker-end="url(#ar9)">
           <line x1="150" y1="90" x2="176" y2="90"/><line x1="300" y1="90" x2="326" y2="90"/>
@@ -1249,7 +1295,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
 
   <figure>
     <div class="diagram" data-fig="11"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 7-1 协调者分派，各专家各管一摊" viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar10" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <g stroke="#9aa3bd" stroke-width="2" fill="none" marker-end="url(#ar10)">
           <path d="M380,84 L150,150"/><path d="M380,84 L380,150"/><path d="M380,84 L610,150"/>
@@ -1310,7 +1356,7 @@ html[data-theme="dark"] .cert-card.gold{background:linear-gradient(160deg,#33290
   <h3 class="sec">技能加载的三步：发现 → 激活 → 执行</h3>
   <figure>
     <div class="diagram" data-fig="12"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 8-1 渐进式披露：先给目录，用到才展开" viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar11" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <g stroke="#9aa3bd" stroke-width="2" marker-end="url(#ar11)">
           <line x1="248" y1="130" x2="288" y2="130"/><line x1="500" y1="130" x2="540" y2="130"/>
@@ -1391,7 +1437,7 @@ skills/
   <h3 class="sec">一次会话的记忆生命周期</h3>
   <figure>
     <div class="diagram" data-fig="13"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 9-1 记忆在会话的三个阶段各干什么" viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
         <g font-size="12">
           <rect x="18" y="24" width="220" height="200" rx="13" fill="#eaf2ff" stroke="#4285F4"/>
           <text x="128" y="52" fill="#1967D2" font-weight="800" text-anchor="middle">🟢 会话开始</text>
@@ -1444,7 +1490,7 @@ skills/
 
   <figure>
     <div class="diagram" data-fig="14"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 10-1 两个都要评：结果对 + 过程对，才算真的可靠" viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg">
         <!-- 左 -->
         <rect x="20" y="20" width="340" height="180" rx="14" fill="#e6f7f4" stroke="#12a594"/>
         <text x="190" y="52" font-size="16" fill="#0e7c70" font-weight="800" text-anchor="middle">🎯 结果 Outcome</text>
@@ -1514,7 +1560,7 @@ p95 延迟         ≤ 目标值        <span class="cm"># 95% 的请求要够�
 
   <figure>
     <div class="diagram" data-fig="15"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 11-1 先便宜后昂贵，层层设卡" viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg">
         <defs><marker id="ar12" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9aa3bd"/></marker></defs>
         <g stroke="#9aa3bd" stroke-width="2" marker-end="url(#ar12)">
           <line x1="380" y1="66" x2="380" y2="88"/><line x1="380" y1="164" x2="380" y2="186"/><line x1="380" y1="262" x2="380" y2="282"/>
@@ -1568,7 +1614,7 @@ p95 延迟         ≤ 目标值        <span class="cm"># 95% 的请求要够�
   <h3 class="sec">一次运行要记下这些关键事件</h3>
   <figure>
     <div class="diagram" data-fig="16"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 12-1 一条运行轨迹：像心电图一样记录每一步" viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg">
         <line x1="40" y1="100" x2="720" y2="100" stroke="#c8cee0" stroke-width="3"/>
         <g font-size="10.5" text-anchor="middle" fill="#5a6480">
           <g><circle cx="70" cy="100" r="8" fill="#4285F4"/><text x="70" y="80">开始</text><text x="70" y="132">run_started</text></g>
@@ -1670,7 +1716,7 @@ p95 延迟         ≤ 目标值        <span class="cm"># 95% 的请求要够�
   <h3 class="sec">模板 B：给独立审查者的提示词</h3>
   <figure>
     <div class="diagram" data-fig="17"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 14-1 " generation 和 critique 分开"：让没参与的人来评" viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg">
         <g font-size="12.5" text-anchor="middle">
           <rect x="20" y="30" width="200" height="80" rx="12" fill="#e8f0fe" stroke="#4285F4"/>
           <text x="120" y="58" fill="#1967D2" font-weight="800">👤 执行者</text><text x="120" y="82" font-size="11" fill="#5a6480">在"被污染"的上下文</text><text x="120" y="100" font-size="11" fill="#5a6480">里干活，容易自圆其说</text>
@@ -1719,7 +1765,7 @@ p95 延迟         ≤ 目标值        <span class="cm"># 95% 的请求要够�
 
   <figure>
     <div class="diagram" data-fig="18"><span class="wm" aria-hidden="true">Google Gemini 团队教你造AI智能体</span>
-      <svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg">
+      <svg role="img" aria-label="图解：图 16-1 六阶段路线图：从基线到生产加固" viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg">
         <g font-size="10.5">
           <g><rect x="14" y="326" width="112" height="88" rx="9" fill="#eaf2ff" stroke="#4285F4"/>
             <text x="70" y="348" font-size="11.5" fill="#1967D2" font-weight="800" text-anchor="middle">① 基线</text>
@@ -1975,6 +2021,140 @@ p95 延迟         ≤ 目标值        <span class="cm"># 95% 的请求要够�
 
 </main>
 </div>
+
+<script>
+
+/* ===== 无障碍树 & 读屏支持 =====
+   - window.__a11ySay(msg)：向 aria-live 区播报，读屏用户可听到；AI 代理也可读取该节点取最新状态
+   - 动态状态全部同步 aria 属性：目录开关 aria-expanded、收藏 aria-pressed、自测选项 aria-pressed、
+     字号/主题 aria-pressed、抽屉 focus 圈闭（Tab 不跑出目录）、测试题 fieldset 化语义 */
+(function(){
+  'use strict';
+  function $(s,r){return (r||document).querySelector(s)}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+
+  /* --- live 播报器 --- */
+  var live=$('#a11yLive');
+  function say(msg){
+    if(!live)return;
+    live.textContent='';
+    setTimeout(function(){live.textContent=msg},30);
+  }
+  window.__a11ySay=say;
+
+  /* --- 目录抽屉：aria-expanded + focus 圈闭 + Esc 关闭 --- */
+  var sidebar=$('.sidebar'),scrim=$('#scrim');
+  var menuBtns=$$('[data-act="menu"]');
+  function drawerOpen(){return sidebar&&sidebar.classList.contains('open')}
+  function syncMenuState(){
+    menuBtns.forEach(function(b){
+      b.setAttribute('aria-expanded',drawerOpen()?'true':'false');
+      b.setAttribute('aria-controls','sidebarNav');
+    });
+    if(sidebar)sidebar.setAttribute('aria-hidden',drawerOpen()?'false':'true');
+  }
+  if(sidebar&&!sidebar.id){sidebar.id='sidebarNav'}
+  var _origOpen=window.openDrawer,_origClose=window.closeDrawer;
+  document.addEventListener('click',function(){
+    /* classList 变化由原逻辑驱动，这里在下一帧同步 aria 状态 */
+    setTimeout(syncMenuState,0);
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&drawerOpen()){
+      var c=$('.drawer-close',sidebar);if(c)c.click();
+      var m=$('[data-act="menu"]');if(m)m.focus();
+    }
+    if(e.key==='Tab'&&drawerOpen()&&sidebar){
+      /* focus trap：Tab 循环留在抽屉内 */
+      var focusables=$$('button, a[href], [tabindex]:not([tabindex="-1"])',sidebar)
+        .filter(function(el){return el.offsetParent!==null});
+      if(!focusables.length)return;
+      var first=focusables[0],last=focusables[focusables.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  });
+  setTimeout(syncMenuState,0);
+
+  /* --- 收藏按钮：aria-pressed 同步 --- */
+  var _origRenderBtns=null;
+  function syncFavPressed(){
+    $$('.fav-btn').forEach(function(b){
+      b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
+      if(!b.getAttribute('aria-label'))b.setAttribute('aria-label','收藏本课');
+    });
+  }
+  var _mo=new MutationObserver(function(){syncFavPressed()});
+  function watchFavs(){
+    $$('.lesson-head .fav-btn').forEach(function(b){
+      if(b.dataset.a11yWatch)return;b.dataset.a11yWatch='1';_mo.observe(b,{attributes:true,attributeFilter:['class']});
+    });
+    syncFavPressed();
+  }
+  setInterval(watchFavs,3000);setTimeout(watchFavs,800);
+
+  /* --- 自测选项：为读屏补题面语境（aria-label=题干+选项） --- */
+  function labelQuiz(){
+    $$('.quiz').forEach(function(q){
+      var qn=$('.quiz-n',q),qtxt=qn?qn.nextSibling:null;
+      var stem=qtxt&&qtxt.textContent?qtxt.textContent.trim():'';
+      if(!stem){var qEl=$('.quiz-q',q);stem=qEl?qEl.textContent.replace(/^自测\s*\d+\s*/,'').trim():''}
+      $$('.q-opt',q).forEach(function(o){
+        o.setAttribute('aria-label',stem.slice(0,60)+'。选项 '+o.textContent.trim());
+      });
+    });
+  }
+  setTimeout(labelQuiz,800);
+
+  /* --- 考试区：题目切换播报 --- */
+  var examQ=$('#examQ');
+  if(examQ){
+    var _lastQ='';
+    new MutationObserver(function(){
+      var t=$('.eq-q',examQ);
+      if(t&&t.textContent!==_lastQ){
+        _lastQ=t.textContent;
+        say(t.textContent.replace(/\s+/g,' ').slice(0,80));
+      }
+    }).observe(examQ,{childList:true,subtree:true});
+  }
+
+  /* --- 成绩/结课/金卡：出现即播报 --- */
+  ['scorecard','egg','goldCard','certActions'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el)return;
+    new MutationObserver(function(){
+      if(id==='scorecard'&&el.classList.contains('show')){
+        say('成绩已出：'+($('#scoreNum')?$('#scoreNum').textContent:'')+'，'+($('.cert-beat',el)?$('.cert-beat',el).textContent:''));
+      }else if(id!=='scorecard'&&!el.hidden){
+        say(id==='egg'?'恭喜，结课认证已达成':id==='goldCard'?'满分金卡已达成':'证书操作按钮已出现');
+      }
+    }).observe(el,{attributes:true,attributeFilter:['hidden','class']});
+  });
+
+  /* --- 术语气泡：弹出时播报解释 --- */
+  document.addEventListener('click',function(e){
+    var t=e.target.closest?e.target.closest('.term-link'):null;
+    if(!t)return;
+    var sec=t.closest('section.lesson');
+    if(!sec||!/^c\d+$/.test(sec.id||''))return;
+    if(t.closest('.quiz'))return;
+    setTimeout(function(){
+      var pop=$('#termPop');
+      if(pop&&pop.classList.contains('show'))say(pop.textContent.replace(/\s+/g,' ').slice(0,120));
+    },50);
+  });
+
+  /* --- toast 同步播报 --- */
+  var _toastEl=null,_lastToast='';
+  setInterval(function(){
+    if(!_toastEl)_toastEl=$('#toast');
+    if(_toastEl&&_toastEl.textContent&&_toastEl.textContent!==_lastToast&&_toastEl.style.opacity!=='0'){
+      _lastToast=_toastEl.textContent;say(_lastToast);
+    }
+  },600);
+})();
+</script>
 
 <script>
 
@@ -3262,5 +3442,31 @@ var QUIZ_BANK={"board1":{"chapters":[0,1,2,3,4],"items":[{"q":"「可靠智能�
 })();
 
 </script>
+<!-- AI 代理可读课程地图：结构与侧栏一致，便于自动化工具/读屏大纲抓取 -->
+<nav data-a11y-map aria-label="课程结构地图（机器可读）" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">
+  <ol>
+    <li><a href="#c0">第 0 课 智能体到底是什么</a></li>
+    <li><a href="#c1">第 1 课 最重要的一个观念</a></li>
+    <li><a href="#c2">第 2 课 选对架构（决策树）</a></li>
+    <li><a href="#c3">第 3 课 生产级全景图</a></li>
+    <li><a href="#c4">第 4 课 工具设计（AI 的手）</a></li>
+    <li><a href="#c5">第 5 课 图（Graph）工程</a></li>
+    <li><a href="#c6">第 6 课 循环（Loop）工程</a></li>
+    <li><a href="#c7">第 7 课 团队协作与交接</a></li>
+    <li><a href="#c8">第 8 课 上下文与技能</a></li>
+    <li><a href="#c9">第 9 课 智能体的记忆</a></li>
+    <li><a href="#c10">第 10 课 评估策略</a></li>
+    <li><a href="#c11">第 11 课 上线闸门 CI/CD</a></li>
+    <li><a href="#c12">第 12 课 可观测性</a></li>
+    <li><a href="#c13">第 13 课 项目结构</a></li>
+    <li><a href="#c14">第 14 课 提示词模板</a></li>
+    <li><a href="#c16">第 16 课 六阶段路线图</a></li>
+    <li><a href="#c17">第 17 课 避坑指南</a></li>
+    <li><a href="#c19">第 19 课 一页纸总结</a></li>
+    <li><a href="#exams">章节测试</a></li>
+    <li><a href="#finalexam">全书测试</a></li>
+    <li><a href="#gloss">术语速查表</a></li>
+  </ol>
+</nav>
 </body>
 </html>
