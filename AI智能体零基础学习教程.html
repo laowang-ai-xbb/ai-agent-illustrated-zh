@@ -1935,7 +1935,7 @@ p95 延迟         ≤ 目标值        <span class="cm"># 95% 的请求要够�
 </section>
 
 <div class="scorecard" id="scorecard"><div class="big" id="scoreNum">0/19</div><div class="lbl">19 题自测总成绩</div><div class="msg" id="scoreMsg"></div><div class="cert-beat">🏆 AI 时代，你已超越 99% 的人</div><button type="button" data-act="retest">重新测一遍</button></div>
-<div class="cert-actions" id="certActions" hidden><button type="button" class="ca-note" id="caNote">📕 晒成绩单</button><button type="button" class="ca-comment" id="caComment" hidden>✍️ 评论区打卡</button><button type="button" class="ca-album" id="caAlbum">🖼 保存证书</button></div>
+<div class="cert-actions" id="certActions" hidden><button type="button" class="ca-note" id="caNote" hidden>📕 晒成绩单</button><button type="button" class="ca-comment" id="caComment" hidden>✍️ 评论区打卡</button><button type="button" class="ca-album" id="caAlbum">🖼 保存证书</button></div>
 <section class="lesson" id="gloss">
   <div class="lesson-head">
     <span class="lesson-num">附录</span>
@@ -2797,9 +2797,12 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
   function showCertActions(right,total){
     lastCert={right:right,total:total};
     var bar=$('#certActions');if(bar)bar.hidden=false;
-    /* 场景化：评论区打卡仅小红书容器内露出，浏览器只留晒成绩单/保存证书 */
-    var com=$('#caComment');
-    if(com)com.hidden=!(xhsMini()&&typeof xhsMini().postNote==='function')
+    /* 场景化：晒成绩单/评论区打卡是小红书专属能力（发笔记/评论），容器内才露出；
+       非小红书场景没有"晒"的通道，只保留保存证书，避免两个按钮都只会下载图 */
+    var xs=!!(xhsMini()&&typeof xhsMini().postNote==='function');
+    var note=$('#caNote'),com=$('#caComment');
+    if(note)note.hidden=!xs;
+    if(com)com.hidden=!xs;
   }
 
   function saveAlbum(cv,mini){
