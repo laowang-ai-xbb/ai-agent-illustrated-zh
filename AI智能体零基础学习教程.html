@@ -2288,43 +2288,84 @@ window.__lessonName=function(id){
   var KEY='aiagent_tutorial_progress_v1';
   function $(s,r){return (r||document).querySelector(s)}
   function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
-  /* 容器 Storage 适配：9.46+ 走容器；否则内存兜底（localStorage 仅一次性迁移读，不再写入） */
-  var _mem={};
-  function read(){
-    /* 容器 Storage 就绪后：异步取，回调里合并并重放已答题 UI */
-    if(window.__cstore){
-      window.__cstore.get(KEY,function(d){
-        if(d&&d.answers){state=d;replayAnswers(d)}
+  /* 容器 Storage 适配：等待远端时也保留本地新写入，ready 后统一合并重放。 */
+  var QUIZ_TOTAL=$$('.quiz').length;
+  var LAST_Q=$$('.quiz').reduce(function(m,b){return Math.max(m,Number(b.getAttribute('data-quiz'))||0)},0);
+  var LEGACY_CORRECT=[1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+  var _mem={},storageReady=false,localDirty=false,pendingAnswers={},pendingReset=false;
+  function normalize(o){
+    var out={answers:{},pos:0,lesson:'c0',ts:0};
+    if(!o||typeof o!=='object'||Array.isArray(o))return out;
+    if(o.answers&&typeof o.answers==='object'&&!Array.isArray(o.answers)){
+      Object.keys(o.answers).forEach(function(q){
+        if(!/^(0|[1-9]\d*)$/.test(q))return;
+        var v=o.answers[q],box=$('.quiz[data-quiz="'+q+'"]');
+        if(box&&(v===true||v===false||v===1||v===0))out.answers[q]=(v===true||v===1);
       })
-      try{var r0=localStorage.getItem(KEY);if(r0)return JSON.parse(r0)||{}}catch(e){}
-      return _mem[KEY]||{}
     }
-    try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)||{}}catch(e){}
-    return _mem[KEY]||{}
+    var pos=Number(o.pos),ts=Number(o.ts);
+    if(isFinite(pos)&&pos>=0&&pos<=10000000)out.pos=pos;
+    if(isFinite(ts)&&ts>=0&&ts<=9999999999999)out.ts=ts;
+    if(typeof o.lesson==='string'&&$$('.lesson[id]').some(function(s){return s.id===o.lesson}))out.lesson=o.lesson;
+    return out;
+  }
+  function correctFor(box,q){
+    var raw=box.getAttribute('data-correct');
+    var n=raw===null?LEGACY_CORRECT[q]:Number(raw);
+    return Number.isInteger(n)&&n>=0&&n<$$('.q-opt',box).length?n:-1;
+  }
+  function read(){
+    try{var r=localStorage.getItem(KEY);if(r)return normalize(JSON.parse(r))}catch(e){}
+    return normalize(_mem[KEY]||{});
   }
   function replayAnswers(d){
-    /* 容器数据晚到：重放答题恢复（避免首帧丢状态） */
+    answers={};
+    $$('.quiz').forEach(function(box){
+      box.removeAttribute('data-done');
+      $$('.q-opt',box).forEach(function(o){o.disabled=false;o.classList.remove('right','wrong')});
+      var x=$('[data-exp]',box);if(x)x.hidden=true;
+    });
     Object.keys(d.answers).forEach(function(q){
       var qn=Number(q),box=$('.quiz[data-quiz="'+q+'"]');
       if(!box)return;
-      var correct=[1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1][qn];
-      var opts=$$('.q-opt',box);
+      var correct=correctFor(box,qn),opts=$$('.q-opt',box);
       opts.forEach(function(o,idx){if(idx===correct)o.classList.add('right');o.disabled=true});
       box.setAttribute('data-done',d.answers[q]?'1':'0');
       var exp=$('[data-exp="'+qn+'"]',box);if(exp)exp.hidden=false;
       answers[qn]=d.answers[q];
     });
     updateScore();
-    if(d.answers[18]){var egg=$('#egg');if(egg)egg.hidden=false}
+    var egg=$('#egg');if(egg)egg.hidden=!d.answers[LAST_Q];
   }
-  function write(o){
-    _mem[KEY]=o;
-    if(window.__cstore){window.__cstore.set(KEY,o)}
-    /* localStorage 只在容器 Storage 不可用时写（低版本兜底） */
-    if(!window.__cstore){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  function mergeProgress(remote,local){
+    var hasRemote=!!(remote&&typeof remote==='object'&&!Array.isArray(remote)&&remote.answers&&typeof remote.answers==='object'&&!Array.isArray(remote.answers));
+    var r=normalize(remote),l=normalize(local),out=normalize(hasRemote?r:l);
+    if(hasRemote){
+      if(pendingReset)out.answers={};
+      Object.keys(pendingAnswers).forEach(function(q){out.answers[q]=pendingAnswers[q]});
+      if(localDirty){out.pos=l.pos;out.lesson=l.lesson;out.ts=l.ts}
+    }
+    return out;
   }
+  function write(o,hydrating){
+    state=normalize(o);_mem[KEY]=state;
+    if(!storageReady&&!hydrating)localDirty=true;
+    if(window.__cstore){window.__cstore.set(KEY,state)}
+    else{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  }
+  function hydrateProgress(){
+    if(!window.__cstore)return;
+    window.__cstore.get(KEY,function(remote){
+      var merged=mergeProgress(remote,state);
+      replayAnswers(merged);write(merged,true);
+      pendingAnswers={};pendingReset=false;localDirty=false;storageReady=true;
+      showResume();
+    })
+  }
+  var state=read(),timer=null,answers={};
+  document.addEventListener('cstore-ready',hydrateProgress);
+  if(window.__cstore)hydrateProgress();
 
-  var state=read(), timer=null;
   function lessonNow(){
     var y=window.scrollY+150,cur='c0';
     $$('.lesson[id]').forEach(function(s){if(s.offsetTop<=y)cur=s.id});
@@ -2353,14 +2394,12 @@ window.__lessonName=function(id){
   }
   setTimeout(showResume,600);
 
-  /* 自测：选项点击 + 成绩单 */
-  var answers={};
+  /* 自测：答案和完成阈值均来自实际 DOM，避免不同课程共用固定题数。 */
   $$('.q-opt').forEach(function(b){
     b.addEventListener('click',function(){
       var q=Number(b.getAttribute('data-q')),i=Number(b.getAttribute('data-i'));
-      var box=b.closest('.quiz'); if(!box)return;
-      if(box.getAttribute('data-done'))return;
-      var correct=[1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1][q];
+      var box=b.closest('.quiz');if(!box||box.getAttribute('data-done'))return;
+      var correct=correctFor(box,q);if(correct<0)return;
       var opts=$$('.q-opt',box);
       opts.forEach(function(o,idx){
         if(idx===correct)o.classList.add('right');
@@ -2368,49 +2407,41 @@ window.__lessonName=function(id){
         o.disabled=true;
       });
       box.setAttribute('data-done',i===correct?'1':'0');
-      var exp=$('[data-exp="'+q+'"]',box); if(exp)exp.hidden=false;
+      var exp=$('[data-exp="'+q+'"]',box);if(exp)exp.hidden=false;
       answers[q]=i===correct;
-      if(q===18 && i===correct){var egg=$('#egg');if(egg)egg.hidden=false;if(window.__buzz)window.__buzz('light');}
-      else if(window.__buzz)window.__buzz(i===correct?'light':'medium');
-      if(state.answers)state.answers[q]=i===correct; else state.answers={}; state.answers[q]=i===correct;
-      write(state);
-      updateScore(true);
+      if(q===LAST_Q&&i===correct){var egg=$('#egg');if(egg)egg.hidden=false}
+      if(window.__buzz)window.__buzz(i===correct?'light':'medium');
+      state.answers[q]=i===correct;
+      if(!storageReady)pendingAnswers[q]=i===correct;
+      write(state);updateScore(true);
     });
   });
   function updateScore(live){
-    var card=$('#scorecard'); if(!card)return;
-    var done=Object.keys(answers).length;
-    if(done<19)return;
-    var right=0;for(var k in answers){if(answers[k])right++}
+    var card=$('#scorecard');if(!card||!QUIZ_TOTAL)return;
+    var done=Object.keys(answers).length,right=0;
+    for(var k in answers){if(answers[k])right++}
+    if(done<QUIZ_TOTAL){
+      card.classList.remove('show');
+      var ca0=$('#certActions');if(ca0)ca0.hidden=true;
+      var gold0=$('#goldCard');if(gold0)gold0.hidden=true;
+      return;
+    }
     var firstShow=!card.classList.contains('show');
     card.classList.add('show');
-    if(window.__showCertActions)window.__showCertActions(right,19);
-    /* 成绩卡首次弹出：中震动（恢复进度/重放时不震，满分交给金卡重震动） */
-    if(live && firstShow && right<19 && window.__buzz)window.__buzz('medium');
+    if(window.__showCertActions)window.__showCertActions(right,QUIZ_TOTAL);
+    if(live&&firstShow&&right<QUIZ_TOTAL&&window.__buzz)window.__buzz('medium');
     var num=$('#scoreNum'),msg=$('#scoreMsg');
-    if(num)num.textContent=right+'/19';
+    if(num)num.textContent=right+'/'+QUIZ_TOTAL;
     if(msg){
-      if(right>=17)msg.textContent='🏆 优秀！你已经掌握了可靠智能体的核心框架。';
-      else if(right>=13)msg.textContent='👍 不错！主要概念都通了，个别点可以回看对应课程。';
-      else if(right>=8)msg.textContent='📚 入门了！建议把错题对应的课程再读一遍。';
+      if(right>=Math.ceil(QUIZ_TOTAL*.9))msg.textContent='🏆 优秀！你已经掌握了可靠智能体的核心框架。';
+      else if(right>=Math.ceil(QUIZ_TOTAL*.7))msg.textContent='👍 不错！主要概念都通了，个别点可以回看对应课程。';
+      else if(right>=Math.ceil(QUIZ_TOTAL*.4))msg.textContent='📚 入门了！建议把错题对应的课程再读一遍。';
       else msg.textContent='🌱 别急，先通读一遍再来测，进步会很快。';
     }
   }
-  /* 恢复已答题状态 */
-  if(state.answers){
-    Object.keys(state.answers).forEach(function(q){
-      var qn=Number(q),box=$('.quiz[data-quiz="'+q+'"]');
-      if(!box)return;
-      var correct=[1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1][qn];
-      var opts=$$('.q-opt',box);
-      opts.forEach(function(o,idx){if(idx===correct)o.classList.add('right');o.disabled=true});
-      box.setAttribute('data-done',state.answers[q]?'1':'0');
-      var exp=$('[data-exp="'+q+'"]',box);if(exp)exp.hidden=false;
-      answers[qn]=state.answers[q];
-    });
-    updateScore();
-    if(state.answers[18]){var egg=$('#egg');if(egg)egg.hidden=false;}
-  }
+  /* 恢复已答题状态；延后一次让证书和金卡包装器完成安装。 */
+  replayAnswers(state);
+  setTimeout(function(){updateScore()},0);
 
   document.addEventListener('click',function(e){
     var t=e.target;if(!t||!t.getAttribute)return;
@@ -2421,8 +2452,11 @@ window.__lessonName=function(id){
       bar.classList.remove('show');state.pos=0;write(state);
     }else if(a==='retest'){
       $$('.quiz').forEach(function(b){b.removeAttribute('data-done');$$('.q-opt',b).forEach(function(o){o.disabled=false;o.classList.remove('right','wrong')});var x=$('[data-exp]',b);if(x)x.hidden=true});
-      answers={};state.answers={};write(state);
-      card.classList.remove('show');var ca=$('#certActions');if(ca)ca.hidden=true;var egg=$('#egg');if(egg)egg.hidden=true;window.scrollTo(0,0);
+      answers={};state.answers={};
+      if(!storageReady){pendingReset=true;pendingAnswers={}}
+      write(state);updateScore();
+      var sc=$('#scorecard');if(sc)sc.classList.remove('show');
+      var ca=$('#certActions');if(ca)ca.hidden=true;var egg=$('#egg');if(egg)egg.hidden=true;window.scrollTo(0,0);
     }
   });
 }());
@@ -2793,7 +2827,7 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
     return cv
   }
 
-  var lastCert={right:0,total:19};
+  var lastCert={right:0,total:document.querySelectorAll('.quiz').length||19};
   function showCertActions(right,total){
     lastCert={right:right,total:total};
     var bar=$('#certActions');if(bar)bar.hidden=false;
@@ -2888,7 +2922,8 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
     var b=e.target.closest?e.target.closest('[data-certshare]'):null;
     if(!b)return;
     var kind=b.getAttribute('data-certshare');
-    var p=kind==='finish'?{r:19,t:19}:{r:lastCert.right,t:lastCert.total};
+    var total=document.querySelectorAll('.quiz').length||lastCert.total;
+    var p=kind==='finish'?{r:total,t:total}:{r:lastCert.right,t:lastCert.total};
     var cv=drawCert(p.r,p.t,kind);
     var m=xhsMini();
     var url=cv.toDataURL('image/png');
@@ -2926,7 +2961,7 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
     try{
       var p = mini.getLaunchOptions();
       if(p && typeof p.then==='function'){
-        p.then(function(lo){ _ver = clientVersion(readBV(lo)) }).catch(function(){})
+        p.then(function(lo){ _ver=clientVersion(readBV(lo));upgradeStorage() }).catch(function(){})
       }else if(p && typeof p.then!=='function' && p){
         /* 部分实现走回调风格 */
       }
@@ -2942,29 +2977,28 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
   function sGet(k){
     try{ var r = localStorage.getItem(k); return r?JSON.parse(r):null }catch(e){ return null }
   }
-  var CONTAINER_STORAGE = false;
+  var CONTAINER_STORAGE=false,storageUpgrading=false;
   function upgradeStorage(){
-    if(!mini || !atLeast(946) || typeof mini.setStorage!=='function') return;
-    /* 首次升级：把 localStorage 里的进度迁到容器 Storage，之后以容器为准 */
-    var KEY='aiagent_tutorial_progress_v1';
-    var local = sGet(KEY);
-    mini.getStorage({key:KEY}, function(r){
-      var data = (r && r.data) ? (function(){ try{return JSON.parse(r.data)}catch(e){return null} })() : null;
-      if(!data && local){
-        mini.setStorage({key:KEY, data:JSON.stringify(local)}, function(){})
-      }
-      CONTAINER_STORAGE = true;
-      window.__cstore = {
-        get:function(k,cb){
-          mini.getStorage({key:k}, function(r){
-            var d=null; if(r&&r.data){ try{d=JSON.parse(r.data)}catch(e){} }
+    if(window.__cstore||storageUpgrading||!mini||!atLeast(946)||typeof mini.setStorage!=='function'||typeof mini.getStorage!=='function')return;
+    storageUpgrading=true;CONTAINER_STORAGE=true;
+    window.__cstore={
+      get:function(k,cb){
+        try{
+          mini.getStorage({key:k},function(r){
+            var d=null;
+            if(r&&typeof r.data==='string'&&r.data){try{d=JSON.parse(r.data)}catch(e){}}
+            else if(r&&r.data&&typeof r.data==='object')d=r.data;
             cb(d)
           })
-        },
-        set:function(k,v,cb){ mini.setStorage({key:k,data:JSON.stringify(v)}, cb||function(){}) }
-      };
-      document.dispatchEvent(new CustomEvent('cstore-ready'))
-    })
+        }catch(e){cb(null)}
+      },
+      set:function(k,v,cb){
+        try{mini.setStorage({key:k,data:JSON.stringify(v)},cb||function(){})}
+        catch(e){if(cb)cb(null)}
+      }
+    };
+    /* 进度与收藏各自读取最新本地状态、合并等待期间的写入并回写，两个 key 都完成迁移。 */
+    document.dispatchEvent(new CustomEvent('cstore-ready'))
   }
   upgradeStorage();
 
@@ -3005,12 +3039,12 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
 })();
 
 
-/* ===== 高分彩蛋（20/20 金色卡）===== */
+/* ===== 高分彩蛋（全部课内自测满分金色卡）===== */
 (function(){
   'use strict';
   function $(s){return document.querySelector(s)}
   function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
-  var TOTAL=19;
+  var TOTAL=$$('.quiz').length||19;
   function goldCard(){
     var host=$('#goldCard');
     if(host)return host;
@@ -3021,7 +3055,7 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
       '<div class="cert-kicker">PERFECT SCORE · 满分荣耀</div>'+
       '<h3>满分！可以去应聘 Google 了 😎</h3>'+
       '<p class="cert-name">Google Gemini 团队教你造AI智能体</p>'+
-      '<p>19 题全对。这份图解课的所有要点，你已经一个不落地收进了脑子里。</p>'+
+      '<p>'+TOTAL+' 题全对。这份图解课的所有要点，你已经一个不落地收进了脑子里。</p>'+
       '<div class="cert-beat">🏆 AI 时代，你已超越 99.9% 的人</div><br><button type="button" class="cert-share" data-certshare="gold">📤 分享满分卡</button>'+
       '<div class="cert-seal">✦ 满分 · 金卡 ✦</div></div>';
     var anchor=$('#certActions');
@@ -3051,18 +3085,44 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
   function $(s){return document.querySelector(s)}
   function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
   var KEY='aiagent_tutorial_favs_v1';
-  var _mem={};
-  function read(){
-    if(window.__cstore){window.__cstore.get(KEY,function(d){if(d){favs=d;renderBtns();renderList()}})}
-    try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r)||{}}catch(e){}
-    return _mem[KEY]||{}
+  var _mem={},favStorageReady=false,pendingFavs={};
+  function normalizeFavs(o){
+    var out={};
+    if(!o||typeof o!=='object'||Array.isArray(o))return out;
+    Object.keys(o).forEach(function(id){
+      var sec=/^c\d+$/.test(id)?document.getElementById(id):null;
+      if(sec&&sec.classList.contains('lesson')&&typeof o[id]==='string')out[id]=o[id].slice(0,200);
+    });
+    return out;
   }
-  function write(o){
-    _mem[KEY]=o;
-    if(window.__cstore){window.__cstore.set(KEY,o)}
-    if(!window.__cstore){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  function read(){
+    try{var r=localStorage.getItem(KEY);if(r)return normalizeFavs(JSON.parse(r))}catch(e){}
+    return normalizeFavs(_mem[KEY]||{});
+  }
+  function write(o,hydrating){
+    favs=normalizeFavs(o);_mem[KEY]=favs;
+    if(window.__cstore){window.__cstore.set(KEY,favs)}
+    else{try{localStorage.setItem(KEY,JSON.stringify(favs))}catch(e){}}
+  }
+  function mergeFavs(remote,local){
+    var hasRemote=!!(remote&&typeof remote==='object'&&!Array.isArray(remote));
+    var out=normalizeFavs(hasRemote?remote:local);
+    Object.keys(pendingFavs).forEach(function(id){
+      if(pendingFavs[id]===null)delete out[id];else out[id]=pendingFavs[id];
+    });
+    return out;
+  }
+  function hydrateFavs(){
+    if(!window.__cstore)return;
+    window.__cstore.get(KEY,function(remote){
+      var merged=mergeFavs(remote,favs);
+      write(merged,true);pendingFavs={};favStorageReady=true;
+      renderBtns();renderList();
+    })
   }
   var favs=read();
+  document.addEventListener('cstore-ready',hydrateFavs);
+  if(window.__cstore)hydrateFavs();
 
   function lessonOf(sec){return sec.closest('.lesson')}
   function labelOf(sec){
@@ -3084,6 +3144,7 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
         b.setAttribute('aria-label','收藏本课');
         b.addEventListener('click',function(){
           if(favs[id]){delete favs[id]}else{favs[id]=labelOf(sec)}
+          if(!favStorageReady)pendingFavs[id]=favs[id]||null;
           write(favs);renderBtns();renderList();
           if(window.__buzz)window.__buzz(favs[id]?'medium':'light');
         });
@@ -3098,34 +3159,41 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
       if(b.innerHTML!==htmlFv){b.innerHTML=htmlFv}
     })
   }
+  function sortedFavIds(){
+    return Object.keys(favs).sort(function(a,b){return parseInt(a.slice(1),10)-parseInt(b.slice(1),10)});
+  }
+  function appendFavLinks(host,ids){
+    ids.forEach(function(id){
+      var a=document.createElement('a');
+      a.href='#'+id;a.textContent=favs[id]||id;host.appendChild(a);
+    })
+  }
   function renderList(){
-    var host=$('#favList');
+    var ids=sortedFavIds(),host=$('#favList');
     if(host){
-      var ids=Object.keys(favs);
-      if(!ids.length){host.innerHTML='<h5>我的收藏</h5><a style="color:var(--faint)">还没有收藏，学习时点「☆ 收藏」把课存进来</a>'}
-      else{
-        var html='<h5>我的收藏（'+ids.length+'）</h5>';
-        ids.sort(function(a,b){return a.replace('c','')-b.replace('c','')});
-        ids.forEach(function(id){html+='<a href="#'+id+'">'+(favs[id]||id)+'</a>'});
-        host.innerHTML=html
-      }
+      host.textContent='';
+      var h=document.createElement('h5');h.textContent='我的收藏'+(ids.length?'（'+ids.length+'）':'');host.appendChild(h);
+      if(!ids.length){
+        var empty=document.createElement('a');empty.style.color='var(--faint)';
+        empty.textContent='还没有收藏，学习时点「☆ 收藏」把课存进来';host.appendChild(empty);
+      }else appendFavLinks(host,ids);
     }
-    /* 首页收藏面板（章节测试前）同步 */
+    /* 首页收藏面板（章节测试前）同步；持久化标题只作为纯文本进入 DOM。 */
     var panel=$('#favPanelList'),title=$('#favPanelTitle');
     if(panel){
-      var ids2=Object.keys(favs);
-      ids2.sort(function(a,b){return a.replace('c','')-b.replace('c','')});
+      panel.textContent='';
       if(title){
-        title.innerHTML='⭐ 我的收藏'+(ids2.length?'（'+ids2.length+'）':'');
-        var gs=window.__lessonName;
-        if(gs)title.innerHTML='⭐ 我的收藏'+(ids2.length?'（'+ids2.length+'）':'')+' <span style="font-weight:700;font-size:.68rem;color:var(--faint)">点击直达课程</span>';
+        title.textContent='⭐ 我的收藏'+(ids.length?'（'+ids.length+'）':'');
+        if(window.__lessonName){
+          var hint=document.createElement('span');
+          hint.style.cssText='font-weight:700;font-size:.68rem;color:var(--faint)';
+          hint.textContent=' 点击直达课程';title.appendChild(hint);
+        }
       }
-      if(!ids2.length){panel.innerHTML='<span class="fav-empty">还没有收藏。在学习中点课程标题旁的「☆ 收藏」，就能把课存到这里。</span>'}
-      else{
-        var html2='';
-        ids2.forEach(function(id){html2+='<a href="#'+id+'">'+(favs[id]||id)+'</a>'});
-        panel.innerHTML=html2
-      }
+      if(!ids.length){
+        var blank=document.createElement('span');blank.className='fav-empty';
+        blank.textContent='还没有收藏。在学习中点课程标题旁的「☆ 收藏」，就能把课存到这里。';panel.appendChild(blank);
+      }else appendFavLinks(panel,ids);
     }
   }
   document.addEventListener('click',function(e){
