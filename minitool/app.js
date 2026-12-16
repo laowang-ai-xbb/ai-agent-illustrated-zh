@@ -802,6 +802,8 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
   function showCertActions(right,total){
     lastCert={right:right,total:total};
     var bar=$('#certActions');if(bar)bar.hidden=false;
+    /* 预生成相册 filePath，使写入调用能留在 click 手势回调第一层 */
+    try{precacheCertFilePath(drawCert(right,total),xhsMini())}catch(e){}
     /* 场景化：晒成绩单/评论区打卡是小红书专属能力（发笔记/评论），容器内才露出；
        非小红书场景没有"晒"的通道，只保留保存证书，避免两个按钮都只会下载图 */
     var xs=!!(xhsMini()&&typeof xhsMini().postNote==='function');
@@ -810,22 +812,18 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
     if(com)com.hidden=!xs;
   }
 
-  function saveAlbum(cv,mini){
+  /* 小红书安全规范 JS-MEDIA-001：相册写入调用必须位于 click/tap 手势回调第一层。
+     下面只做「画布 -> filePath」的异步预取与浏览器兜底，不含任何相册写入调用。 */
+  var _certFp=null;
+  function precacheCertFilePath(cv,mini){
     var url=cv.toDataURL('image/png');
-    if(mini&&typeof mini.saveImageToPhotosAlbum==='function'){
-      var done=function(){toast('已保存到相册')};
-      if(typeof mini.writeTempFile==='function'){
-        mini.writeTempFile({data:url},function(r){
-          if(r&&r.filePath){mini.saveImageToPhotosAlbum({filePath:r.filePath}).then(done).catch(function(){toast('保存失败，请重试')})}
-          else{mini.saveImageToPhotosAlbum({filePath:url}).then(done).catch(function(){toast('保存失败，请重试')})}
-        })
-      }else{
-        mini.saveImageToPhotosAlbum({filePath:url}).then(done).catch(function(){toast('保存失败，请重试')})
-      }
-    }else{
-      var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='ai-agent-certificate.png';a.click();
-      toast('已保存证书（浏览器演示模式）')
-    }
+    if(mini&&typeof mini.writeTempFile==='function'){
+      mini.writeTempFile({data:url},function(r){_certFp=r&&r.filePath?r.filePath:url})
+    }else _certFp=url
+  }
+  function browserSave(cv){
+    var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='ai-agent-certificate.png';a.click();
+    toast('已保存证书（浏览器演示模式）')
   }
   function postCertNote(cv,mini){
     var url=cv.toDataURL('image/png');
@@ -875,7 +873,13 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
     var get=function(){return drawCert(lastCert.right,lastCert.total)};
     note.addEventListener('click',function(){postCertNote(get(),xhsMini())});
     com.addEventListener('click',function(){commentCert(get(),xhsMini())});
-    alb.addEventListener('click',function(){saveAlbum(get(),xhsMini())});
+    alb.addEventListener('click',function(){
+      var mini=xhsMini(),cv=get(),fp;
+      if(mini&&typeof mini.saveImageToPhotosAlbum==='function'){
+        fp=_certFp||cv.toDataURL('image/png');
+        mini.saveImageToPhotosAlbum({filePath:fp}).then(function(){toast('已保存到相册')}).catch(function(){toast('保存失败，请重试')})
+      }else browserSave(cv)
+    });
   }
   bindCert();
 
@@ -906,8 +910,10 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
         }).then(function(){toast('已为你打开发布页')}).catch(function(){toast('分享未完成，再试试')})
       })
     }else{
-      /* 非小红书场景：引导保存图片 */
-      saveAlbum(cv,m);
+      /* 非小红书场景：引导保存图片；写入调用在本 click 回调第一层 */
+      if(m&&typeof m.saveImageToPhotosAlbum==='function'){
+        m.saveImageToPhotosAlbum({filePath:cv.toDataURL('image/png')}).then(function(){toast('已保存到相册')}).catch(function(){toast('保存失败，请重试')})
+      }else browserSave(cv)
       toast('分享图已保存到本地，快去发出去吧')
     }
   });
