@@ -1,3 +1,57 @@
+/* --- 顶部避让（官方 §3.11 getWindowInfo）：胶囊/按钮矩形 + 安全区 --- */
+  (function(){
+    'use strict';
+    var STYLE_ID = 'xhs-window-avoid-style';
+    var CSS = '#topbar{top:var(--xhs-top,0px)!important}'
+            + '.appbar{top:calc(var(--xhs-top,0px) + 4px)!important}'
+            + '.sidebar{padding-top:var(--xhs-top,0px)!important}'
+            + '.main{padding-top:calc(70px + var(--xhs-top,0px))!important}';
+    function ensureStyle(){
+      if(document.getElementById(STYLE_ID)) return;
+      var st = document.createElement('style');
+      st.id = STYLE_ID;
+      st.appendChild(document.createTextNode(CSS));
+      (document.head || document.documentElement).appendChild(st);
+    }
+    function visibleRect(r){ return r && Number(r.width) > 0 && Number(r.height) > 0 }
+    function computeTop(info){
+      if(!info) return null;
+      var mb = info.menuButtons || {};
+      var rects = visibleRect(mb.capsule) ? [mb.capsule]
+                : [mb.back, mb.me, mb.share].filter(visibleRect);
+      var top = Math.max(0, Number((info.safeArea || {}).top) || 0);
+      for(var i = 0; i < rects.length; i++) top = Math.max(top, Number(rects[i].bottom) || 0);
+      return top > 0 ? top + 8 : 0;
+    }
+    function apply(info){
+      var top = computeTop(info);
+      if(top !== null) document.documentElement.style.setProperty('--xhs-top', Math.round(top) + 'px');
+    }
+    function start(){
+      ensureStyle();
+      var xhs = window.xhs || {}, mini = xhs.miniTool;
+      var env = (xhs.launchOptions || {}).miniToolEnv || {};
+      if(env.windowInfo) apply(env.windowInfo);   /* 启动快照：先保首帧 */
+      if(!mini || typeof mini.getWindowInfo !== 'function') return;  /* 非容器/低版本安全降级 */
+      function onRes(res){ apply(res) }
+      function call(){
+        try{
+          /* 官方 §3.1：传 success/fail 回调时用 options 对象；同时兜底 Promise 形态 */
+          var ret = mini.getWindowInfo({ success: onRes, fail: function(){} });
+          if(ret && typeof ret.then === 'function') ret.then(onRes).catch(function(){});
+        }catch(e){}
+      }
+      call();
+      window.addEventListener('resize', call);
+      window.addEventListener('orientationchange', call);
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden) call() });
+      if(document.readyState === 'complete') setTimeout(call, 200);
+      else window.addEventListener('load', function(){ setTimeout(call, 200) });
+    }
+    /* 顶部避让必须最先执行：不依赖 DOMContentLoaded，也不依赖后续任何脚本。 */
+    start();
+  })();
+;
 /* ===== 无障碍树 & 读屏支持 =====
    - window.__a11ySay(msg)：向 aria-live 区播报，读屏用户可听到；AI 代理也可读取该节点取最新状态
    - 动态状态全部同步 aria 属性：目录开关 aria-expanded、收藏 aria-pressed、自测选项 aria-pressed、
@@ -19,7 +73,7 @@
   /* --- 目录抽屉：aria-expanded + focus 圈闭 + Esc 关闭 --- */
   var sidebar=$('.sidebar'),scrim=$('#scrim');
   var menuBtns=$$('[data-act="menu"]');
-  function drawerOpen(){return sidebar&&sidebar.classList.contains('open')}
+  function drawerOpen(){return !!(sidebar&&sidebar.classList&&sidebar.classList.contains('open'))}
   function syncMenuState(){
     menuBtns.forEach(function(b){
       b.setAttribute('aria-expanded',drawerOpen()?'true':'false');
@@ -61,7 +115,7 @@
   var _mo=new MutationObserver(function(){syncFavPressed()});
   function watchFavs(){
     $$('.lesson-head .fav-btn').forEach(function(b){
-      if(b.dataset.a11yWatch)return;b.dataset.a11yWatch='1';_mo.observe(b,{attributes:true,attributeFilter:['class']});
+      if(!b || !b.dataset || !b.classList) return;if(b.dataset.a11yWatch)return;b.dataset.a11yWatch='1';_mo.observe(b,{attributes:true,attributeFilter:['class']});
     });
     syncFavPressed();
   }
@@ -72,7 +126,7 @@
     $$('.quiz').forEach(function(q){
       var qn=$('.quiz-n',q),qtxt=qn?qn.nextSibling:null;
       var stem=qtxt&&qtxt.textContent?qtxt.textContent.trim():'';
-      if(!stem){var qEl=$('.quiz-q',q);stem=qEl?qEl.textContent.replace(/^自测\s*\d+\s*/,'').trim():''}
+      if(!stem){var qEl=$('.quiz-q',q);stem=qEl&&qEl.textContent?qEl.textContent.replace(/^自测\s*\d+\s*/,'').trim():''}
       $$('.q-opt',q).forEach(function(o){
         o.setAttribute('aria-label',stem.slice(0,60)+'。选项 '+o.textContent.trim());
       });
@@ -84,26 +138,28 @@
   var examQ=$('#examQ');
   if(examQ){
     var _lastQ='';
-    new MutationObserver(function(){
+    var _examObs=new MutationObserver(function(){
       var t=$('.eq-q',examQ);
       if(t&&t.textContent!==_lastQ){
         _lastQ=t.textContent;
         say(t.textContent.replace(/\s+/g,' ').slice(0,80));
       }
-    }).observe(examQ,{childList:true,subtree:true});
+    });
+    if(typeof examQ.observe==='function' && examQ.nodeType===1){_examObs.observe(examQ,{childList:true,subtree:true})}
   }
 
   /* --- 成绩/结课/金卡：出现即播报 --- */
   ['scorecard','egg','goldCard','certActions'].forEach(function(id){
     var el=document.getElementById(id);
     if(!el)return;
-    new MutationObserver(function(){
+    var _scoreObs=new MutationObserver(function(){
       if(id==='scorecard'&&el.classList.contains('show')){
         say('成绩已出：'+($('#scoreNum')?$('#scoreNum').textContent:'')+'，'+($('.cert-beat',el)?$('.cert-beat',el).textContent:''));
       }else if(id!=='scorecard'&&!el.hidden){
         say(id==='egg'?'恭喜，结课认证已达成':id==='goldCard'?'满分金卡已达成':'证书操作按钮已出现');
       }
-    }).observe(el,{attributes:true,attributeFilter:['hidden','class']});
+    });
+    if(el && el.nodeType===1){_scoreObs.observe(el,{attributes:true,attributeFilter:['hidden','class']})}
   });
 
   /* --- 术语气泡：弹出时播报解释 --- */
@@ -986,33 +1042,6 @@ var NOTE_COVER_IMG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
     try{ mini.vibrateShort({type: kind==='heavy'?'heavy':(kind==='light'?'light':'medium')}) }catch(e){}
   };
 
-  /* --- 顶部避让（官方规范 §3.11）：优先 menuButtons.capsule（9.55+ 胶囊新容器），
-         无有效胶囊矩形时回退 back/me/share；内容顶部 = max(safeArea.top, 按钮 bottom) + 8px --- */
-  function applyCapsuleAvoid(){
-    var appbar = document.querySelector('.appbar');
-    if(!appbar) return;
-    if(!(mini && typeof mini.getWindowInfo==='function' && atLeast(949))) return;
-    try{
-      mini.getWindowInfo(function(info){
-        if(!info) return;
-        var mb=info.menuButtons||{};
-        var vis=function(r){return r&&r.width>0&&r.height>0};
-        var rects=vis(mb.capsule)?[mb.capsule]:[mb.back,mb.me,mb.share].filter(vis);
-        var top=(info.safeArea&&info.safeArea.top)||0;
-        var contentTop=rects.reduce(function(t,r){return Math.max(t,r.bottom)},top);
-        if(contentTop>0){
-          var pt=contentTop+8;
-          appbar.style.paddingTop=pt+'px';
-          var sb=document.querySelector('.sidebar');
-          if(sb)sb.style.paddingTop=(pt+10)+'px';
-        }
-      })
-    }catch(e){}
-  }
-  window.addEventListener('resize',applyCapsuleAvoid);
-  if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded', applyCapsuleAvoid)
-  }else{ applyCapsuleAvoid() }
 })();
 
 
